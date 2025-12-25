@@ -2,21 +2,23 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useTranslations } from 'next-intl'
 import { User, Lock, Globe, DollarSign, Bell, ArrowRightLeft } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
 const settingsMenu = [
-  { id: "account", label: "My Account", icon: User, href: "/settings" },
-  { id: "password", label: "Password", icon: Lock, href: "/settings/password" },
-  { id: "language", label: "Language", icon: Globe, href: "/settings/language" },
-  { id: "currency", label: "Currency", icon: DollarSign, href: "/settings/currency" },
-  { id: "exchange-rates", label: "Exchange Rates", icon: ArrowRightLeft, href: "/settings/exchange-rates" },
-  { id: "notifications", label: "Notifications", icon: Bell, href: "/settings/notifications" },
+  { id: "account", labelKey: "myAccount", icon: User, href: "/settings" },
+  { id: "password", labelKey: "password", icon: Lock, href: "/settings/password" },
+  { id: "language", labelKey: "language", icon: Globe, href: "/settings/language" },
+  { id: "currency", labelKey: "currency", icon: DollarSign, href: "/settings/currency" },
+  { id: "exchange-rates", labelKey: "exchangeRates", icon: ArrowRightLeft, href: "/settings/exchange-rates" },
+  { id: "notifications", labelKey: "notifications", icon: Bell, href: "/settings/notifications" },
 ]
 
 export function SettingsSidebar() {
   const pathname = usePathname()
+  const t = useTranslations('settings')
 
   const isActive = (href: string) => {
     if (href === "/settings") {
@@ -41,7 +43,7 @@ export function SettingsSidebar() {
               )}
             >
               <item.icon className="h-4 w-4" />
-              {item.label}
+              {t(item.labelKey)}
             </Link>
           ))}
         </nav>

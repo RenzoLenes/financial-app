@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SettingsLayout } from "@/components/settings/settings-layout"
 import { toast } from "sonner"
 import { updateNotificationSettings } from "@/app/actions/notification"
+import { useTranslations } from "next-intl"
 
 interface NotificationSetting {
   id: string
@@ -23,6 +24,8 @@ interface NotificationSetting {
 }
 
 export default function NotificationsSettingsPage() {
+  const t = useTranslations('settings')
+  const tCommon = useTranslations('common')
   const [loading, setLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -43,40 +46,42 @@ export default function NotificationsSettingsPage() {
   const [digestDay, setDigestDay] = useState("monday")
 
   // Transaction Notifications
-  const [transactionSettings, setTransactionSettings] = useState<NotificationSetting[]>([
-    { id: "new-income", label: "New income received", enabled: true, threshold: 0 },
-    { id: "new-expense", label: "New expense recorded", enabled: true, threshold: 0 },
-    { id: "large-expense", label: "Large expense alert", enabled: true, threshold: 1000, alwaysOn: true },
-  ])
+  const getTransactionSettings = (): NotificationSetting[] => [
+    { id: "new-income", label: t('notificationSettings.newIncome'), enabled: true, threshold: 0 },
+    { id: "new-expense", label: t('notificationSettings.newExpense'), enabled: true, threshold: 0 },
+    { id: "large-expense", label: t('notificationSettings.largeExpense'), enabled: true, threshold: 1000, alwaysOn: true },
+  ]
 
-  // Account Notifications
-  const [accountSettings, setAccountSettings] = useState<NotificationSetting[]>([
-    { id: "low-balance", label: "Low balance warning", enabled: true, threshold: 100 },
-    { id: "card-added", label: "New card added", enabled: true, alwaysOn: true },
-    { id: "card-removed", label: "Card removed", enabled: true, alwaysOn: true },
-  ])
+  const getAccountSettings = (): NotificationSetting[] => [
+    { id: "low-balance", label: t('notificationSettings.lowBalance'), enabled: true, threshold: 100 },
+    { id: "card-added", label: t('notificationSettings.cardAdded'), enabled: true, alwaysOn: true },
+    { id: "card-removed", label: t('notificationSettings.cardRemoved'), enabled: true, alwaysOn: true },
+  ]
 
-  // Security Notifications
-  const [securitySettings, setSecuritySettings] = useState<NotificationSetting[]>([
-    { id: "new-login", label: "New login detected", enabled: true, alwaysOn: true },
-    { id: "password-changed", label: "Password changed", enabled: true, alwaysOn: true },
-    { id: "email-changed", label: "Email address updated", enabled: true, alwaysOn: true },
-    { id: "profile-updated", label: "Profile information updated", enabled: true },
-  ])
+  const getSecuritySettings = (): NotificationSetting[] => [
+    { id: "new-login", label: t('notificationSettings.newLogin'), enabled: true, alwaysOn: true },
+    { id: "password-changed", label: t('notificationSettings.passwordChanged'), enabled: true, alwaysOn: true },
+    { id: "email-changed", label: t('notificationSettings.emailChanged'), enabled: true, alwaysOn: true },
+    { id: "profile-updated", label: t('notificationSettings.profileUpdated'), enabled: true },
+  ]
 
-  // Budget & Goals
-  const [budgetSettings, setBudgetSettings] = useState<NotificationSetting[]>([
-    { id: "budget-threshold", label: "Budget threshold reached", enabled: true, threshold: 80 },
-    { id: "goal-progress", label: "Savings goal progress", enabled: true },
-    { id: "budget-exceeded", label: "Budget exceeded", enabled: true },
-  ])
+  const getBudgetSettings = (): NotificationSetting[] => [
+    { id: "budget-threshold", label: t('notificationSettings.budgetThreshold'), enabled: true, threshold: 80 },
+    { id: "goal-progress", label: t('notificationSettings.goalProgress'), enabled: true },
+    { id: "budget-exceeded", label: t('notificationSettings.budgetExceeded'), enabled: true },
+  ]
 
-  // System & Updates
-  const [systemSettings, setSystemSettings] = useState<NotificationSetting[]>([
-    { id: "app-updates", label: "App updates and new features", enabled: true },
-    { id: "important-only", label: "Only important updates", enabled: true },
-    { id: "export-reminders", label: "Data export reminders", enabled: true },
-  ])
+  const getSystemSettings = (): NotificationSetting[] => [
+    { id: "app-updates", label: t('notificationSettings.appUpdates'), enabled: true },
+    { id: "important-only", label: t('notificationSettings.importantOnly'), enabled: true },
+    { id: "export-reminders", label: t('notificationSettings.exportReminders'), enabled: true },
+  ]
+
+  const [transactionSettings, setTransactionSettings] = useState<NotificationSetting[]>(getTransactionSettings())
+  const [accountSettings, setAccountSettings] = useState<NotificationSetting[]>(getAccountSettings())
+  const [securitySettings, setSecuritySettings] = useState<NotificationSetting[]>(getSecuritySettings())
+  const [budgetSettings, setBudgetSettings] = useState<NotificationSetting[]>(getBudgetSettings())
+  const [systemSettings, setSystemSettings] = useState<NotificationSetting[]>(getSystemSettings())
 
   // Load settings on mount
   useEffect(() => {
@@ -117,7 +122,7 @@ export default function NotificationsSettingsPage() {
         }
       } catch (error) {
         console.error('Error loading notification settings:', error)
-        toast.error('Failed to load settings')
+        toast.error(t('notificationSettings.errorLoading'))
       } finally {
         setLoading(false)
       }
@@ -147,13 +152,13 @@ export default function NotificationsSettingsPage() {
       })
 
       if (result.success) {
-        toast.success(result.message || 'Settings updated successfully')
+        toast.success(result.message || t('notificationSettings.saveSuccess'))
       } else {
-        toast.error(result.error || 'Failed to update settings')
+        toast.error(result.error || t('notificationSettings.saveError'))
       }
     } catch (error) {
       console.error('Error saving notification settings:', error)
-      toast.error('Failed to save settings')
+      toast.error(t('notificationSettings.saveError'))
     } finally {
       setIsSubmitting(false)
     }
@@ -163,7 +168,7 @@ export default function NotificationsSettingsPage() {
     setPushEnabled(false)
     setEmailEnabled(false)
     setSmsEnabled(false)
-    toast.success('All notifications disabled')
+    toast.success(t('notificationSettings.allDisabled'))
   }
 
   const handleResetDefaults = () => {
@@ -177,34 +182,13 @@ export default function NotificationsSettingsPage() {
     setDigestDay("monday")
 
     // Reset notification settings
-    setTransactionSettings([
-      { id: "new-income", label: "New income received", enabled: true, threshold: 0 },
-      { id: "new-expense", label: "New expense recorded", enabled: true, threshold: 0 },
-      { id: "large-expense", label: "Large expense alert", enabled: true, threshold: 1000, alwaysOn: true },
-    ])
-    setAccountSettings([
-      { id: "low-balance", label: "Low balance warning", enabled: true, threshold: 100 },
-      { id: "card-added", label: "New card added", enabled: true, alwaysOn: true },
-      { id: "card-removed", label: "Card removed", enabled: true, alwaysOn: true },
-    ])
-    setSecuritySettings([
-      { id: "new-login", label: "New login detected", enabled: true, alwaysOn: true },
-      { id: "password-changed", label: "Password changed", enabled: true, alwaysOn: true },
-      { id: "email-changed", label: "Email address updated", enabled: true, alwaysOn: true },
-      { id: "profile-updated", label: "Profile information updated", enabled: true },
-    ])
-    setBudgetSettings([
-      { id: "budget-threshold", label: "Budget threshold reached", enabled: true, threshold: 80 },
-      { id: "goal-progress", label: "Savings goal progress", enabled: true },
-      { id: "budget-exceeded", label: "Budget exceeded", enabled: true },
-    ])
-    setSystemSettings([
-      { id: "app-updates", label: "App updates and new features", enabled: true },
-      { id: "important-only", label: "Only important updates", enabled: true },
-      { id: "export-reminders", label: "Data export reminders", enabled: true },
-    ])
+    setTransactionSettings(getTransactionSettings())
+    setAccountSettings(getAccountSettings())
+    setSecuritySettings(getSecuritySettings())
+    setBudgetSettings(getBudgetSettings())
+    setSystemSettings(getSystemSettings())
 
-    toast.success('Settings reset to defaults')
+    toast.success(t('notificationSettings.resetSuccess'))
   }
 
   const toggleSetting = (
@@ -226,8 +210,8 @@ export default function NotificationsSettingsPage() {
 
   if (loading) {
     return (
-      <SettingsLayout title="Settings" breadcrumb="Notifications">
-        <div className="flex justify-center items-center min-h-[400px]">Loading settings...</div>
+      <SettingsLayout title={t('title')} breadcrumb={t('notificationSettings.title')}>
+        <div className="flex justify-center items-center min-h-[400px]">{tCommon('loading')}</div>
       </SettingsLayout>
     )
   }
@@ -240,7 +224,7 @@ export default function NotificationsSettingsPage() {
     <div key={setting.id} className="flex items-center justify-between py-3">
       <div className="flex-1">
         <Label className={setting.alwaysOn ? "text-muted-foreground" : ""}>{setting.label}</Label>
-        {setting.alwaysOn && <p className="text-xs text-muted-foreground">Always enabled for security</p>}
+        {setting.alwaysOn && <p className="text-xs text-muted-foreground">{t('notificationSettings.alwaysEnabled')}</p>}
       </div>
       <div className="flex items-center gap-3">
         {setting.threshold !== undefined && setting.enabled && (
@@ -283,13 +267,13 @@ export default function NotificationsSettingsPage() {
   )
 
   return (
-    <SettingsLayout title="Settings" breadcrumb="Notifications">
+    <SettingsLayout title={t('title')} breadcrumb={t('notificationSettings.title')}>
       <div className="space-y-6">
         {/* Notification Channels */}
         <Card>
           <CardHeader>
-            <CardTitle>Notifications</CardTitle>
-            <p className="text-sm text-muted-foreground">Manage how you receive notifications and updates.</p>
+            <CardTitle>{t('notificationSettings.title')}</CardTitle>
+            <p className="text-sm text-muted-foreground">{t('notificationSettings.description')}</p>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between p-4 rounded-lg border">
@@ -298,8 +282,8 @@ export default function NotificationsSettingsPage() {
                   <Bell className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <p className="font-medium">Push Notifications</p>
-                  <p className="text-sm text-muted-foreground">Receive notifications on your device</p>
+                  <p className="font-medium">{t('notificationSettings.push')}</p>
+                  <p className="text-sm text-muted-foreground">{t('notificationSettings.pushDescription')}</p>
                 </div>
               </div>
               <Switch checked={pushEnabled} onCheckedChange={setPushEnabled} />
@@ -311,8 +295,8 @@ export default function NotificationsSettingsPage() {
                   <Mail className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <p className="font-medium">Email Notifications</p>
-                  <p className="text-sm text-muted-foreground">Receive updates via email</p>
+                  <p className="font-medium">{t('notificationSettings.email')}</p>
+                  <p className="text-sm text-muted-foreground">{t('notificationSettings.emailDescription')}</p>
                 </div>
               </div>
               <Switch checked={emailEnabled} onCheckedChange={setEmailEnabled} />
@@ -324,8 +308,8 @@ export default function NotificationsSettingsPage() {
                   <MessageSquare className="h-5 w-5 text-muted-foreground" />
                 </div>
                 <div>
-                  <p className="font-medium">SMS Notifications</p>
-                  <p className="text-sm text-muted-foreground">Receive text messages for important alerts</p>
+                  <p className="font-medium">{t('notificationSettings.sms')}</p>
+                  <p className="text-sm text-muted-foreground">{t('notificationSettings.smsDescription')}</p>
                 </div>
               </div>
               <Switch checked={smsEnabled} onCheckedChange={setSmsEnabled} />
@@ -336,12 +320,12 @@ export default function NotificationsSettingsPage() {
         {/* Notification Preferences */}
         <Card>
           <CardHeader>
-            <CardTitle>Notification Preferences</CardTitle>
+            <CardTitle>{t('notificationSettings.preferences')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Transaction Notifications */}
             <div>
-              <h4 className="font-medium mb-2">Transaction Notifications</h4>
+              <h4 className="font-medium mb-2">{t('notificationSettings.transactions')}</h4>
               <div className="divide-y">
                 {transactionSettings.map((s) => renderSettingRow(s, transactionSettings, setTransactionSettings))}
               </div>
@@ -349,7 +333,7 @@ export default function NotificationsSettingsPage() {
 
             {/* Account Notifications */}
             <div>
-              <h4 className="font-medium mb-2">Account Notifications</h4>
+              <h4 className="font-medium mb-2">{t('notificationSettings.account')}</h4>
               <div className="divide-y">
                 {accountSettings.map((s) => renderSettingRow(s, accountSettings, setAccountSettings))}
               </div>
@@ -357,7 +341,7 @@ export default function NotificationsSettingsPage() {
 
             {/* Security Notifications */}
             <div>
-              <h4 className="font-medium mb-2">Security Notifications</h4>
+              <h4 className="font-medium mb-2">{t('notificationSettings.security')}</h4>
               <div className="divide-y">
                 {securitySettings.map((s) => renderSettingRow(s, securitySettings, setSecuritySettings))}
               </div>
@@ -365,7 +349,7 @@ export default function NotificationsSettingsPage() {
 
             {/* Budget & Goals */}
             <div>
-              <h4 className="font-medium mb-2">Budget & Goals</h4>
+              <h4 className="font-medium mb-2">{t('notificationSettings.budget')}</h4>
               <div className="divide-y">
                 {budgetSettings.map((s) => renderSettingRow(s, budgetSettings, setBudgetSettings))}
               </div>
@@ -373,7 +357,7 @@ export default function NotificationsSettingsPage() {
 
             {/* System & Updates */}
             <div>
-              <h4 className="font-medium mb-2">System & Updates</h4>
+              <h4 className="font-medium mb-2">{t('notificationSettings.system')}</h4>
               <div className="divide-y">
                 {systemSettings.map((s) => renderSettingRow(s, systemSettings, setSystemSettings))}
               </div>
@@ -384,15 +368,15 @@ export default function NotificationsSettingsPage() {
         {/* Notification Schedule */}
         <Card>
           <CardHeader>
-            <CardTitle>Notification Schedule</CardTitle>
+            <CardTitle>{t('notificationSettings.schedule')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Quiet Hours */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <Label>Enable quiet hours</Label>
-                  <p className="text-sm text-muted-foreground">Pause non-urgent notifications during these hours</p>
+                  <Label>{t('notificationSettings.quietHours')}</Label>
+                  <p className="text-sm text-muted-foreground">{t('notificationSettings.quietHoursDescription')}</p>
                 </div>
                 <Switch checked={quietHoursEnabled} onCheckedChange={setQuietHoursEnabled} />
               </div>
@@ -401,7 +385,7 @@ export default function NotificationsSettingsPage() {
                 <div className="pl-4 border-l-2 space-y-4">
                   <div className="flex items-center gap-4">
                     <div className="space-y-1">
-                      <Label>Start time</Label>
+                      <Label>{t('notificationSettings.startTime')}</Label>
                       <Input
                         type="time"
                         value={quietHoursStart}
@@ -410,7 +394,7 @@ export default function NotificationsSettingsPage() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label>End time</Label>
+                      <Label>{t('notificationSettings.endTime')}</Label>
                       <Input
                         type="time"
                         value={quietHoursEnd}
@@ -421,7 +405,7 @@ export default function NotificationsSettingsPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Switch checked={weekendsOnly} onCheckedChange={setWeekendsOnly} />
-                    <Label>Apply to weekends only</Label>
+                    <Label>{t('notificationSettings.weekendsOnly')}</Label>
                   </div>
                 </div>
               )}
@@ -429,26 +413,26 @@ export default function NotificationsSettingsPage() {
 
             {/* Digest Settings */}
             <div className="space-y-4 pt-4 border-t">
-              <Label>Digest Settings</Label>
-              <p className="text-sm text-muted-foreground">Combine multiple notifications into one summary</p>
+              <Label>{t('notificationSettings.digest')}</Label>
+              <p className="text-sm text-muted-foreground">{t('notificationSettings.digestDescription')}</p>
               <RadioGroup value={digestMode} onValueChange={(value: "daily" | "weekly" | "realtime") => setDigestMode(value)} className="space-y-2">
                 <label className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted">
                   <RadioGroupItem value="realtime" />
-                  <span>Real-time notifications</span>
+                  <span>{t('notificationSettings.realtime')}</span>
                 </label>
                 <label className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted">
                   <RadioGroupItem value="daily" />
                   <div className="flex items-center gap-2 flex-1">
-                    <span>Daily digest</span>
+                    <span>{t('notificationSettings.dailyDigest')}</span>
                     {digestMode === "daily" && (
                       <Select value={digestTime} onValueChange={setDigestTime}>
                         <SelectTrigger className="w-32 h-8">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="morning">Morning</SelectItem>
-                          <SelectItem value="afternoon">Afternoon</SelectItem>
-                          <SelectItem value="evening">Evening</SelectItem>
+                          <SelectItem value="morning">{t('notificationSettings.morning')}</SelectItem>
+                          <SelectItem value="afternoon">{t('notificationSettings.afternoon')}</SelectItem>
+                          <SelectItem value="evening">{t('notificationSettings.evening')}</SelectItem>
                         </SelectContent>
                       </Select>
                     )}
@@ -457,20 +441,20 @@ export default function NotificationsSettingsPage() {
                 <label className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted">
                   <RadioGroupItem value="weekly" />
                   <div className="flex items-center gap-2 flex-1">
-                    <span>Weekly digest</span>
+                    <span>{t('notificationSettings.weeklyDigest')}</span>
                     {digestMode === "weekly" && (
                       <Select value={digestDay} onValueChange={setDigestDay}>
                         <SelectTrigger className="w-32 h-8">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="monday">Monday</SelectItem>
-                          <SelectItem value="tuesday">Tuesday</SelectItem>
-                          <SelectItem value="wednesday">Wednesday</SelectItem>
-                          <SelectItem value="thursday">Thursday</SelectItem>
-                          <SelectItem value="friday">Friday</SelectItem>
-                          <SelectItem value="saturday">Saturday</SelectItem>
-                          <SelectItem value="sunday">Sunday</SelectItem>
+                          <SelectItem value="monday">{t('notificationSettings.monday')}</SelectItem>
+                          <SelectItem value="tuesday">{t('notificationSettings.tuesday')}</SelectItem>
+                          <SelectItem value="wednesday">{t('notificationSettings.wednesday')}</SelectItem>
+                          <SelectItem value="thursday">{t('notificationSettings.thursday')}</SelectItem>
+                          <SelectItem value="friday">{t('notificationSettings.friday')}</SelectItem>
+                          <SelectItem value="saturday">{t('notificationSettings.saturday')}</SelectItem>
+                          <SelectItem value="sunday">{t('notificationSettings.sunday')}</SelectItem>
                         </SelectContent>
                       </Select>
                     )}
@@ -489,14 +473,14 @@ export default function NotificationsSettingsPage() {
               className="text-destructive hover:text-destructive bg-transparent"
               onClick={handleDisableAll}
             >
-              Disable All Notifications
+              {t('notificationSettings.disableAll')}
             </Button>
             <Button variant="outline" onClick={handleResetDefaults}>
-              Reset to Defaults
+              {t('notificationSettings.resetDefaults')}
             </Button>
           </div>
           <Button onClick={handleSave} disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save Preferences"}
+            {isSubmitting ? t('notificationSettings.saving') : t('notificationSettings.savePreferences')}
           </Button>
         </div>
       </div>

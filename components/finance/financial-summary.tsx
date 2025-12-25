@@ -5,6 +5,7 @@ import { formatCurrency } from "@/lib/utils/format"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { useUserStore } from "@/lib/stores/use-user-store"
 import { getCurrency } from "@/lib/constants/currencies"
+import { useTranslations } from "next-intl"
 
 interface SummaryData {
   balance: number
@@ -22,6 +23,7 @@ interface FinancialSummaryProps {
 }
 
 export function FinancialSummary({ data }: FinancialSummaryProps) {
+  const t = useTranslations()
   const { user } = useUserStore()
   const baseCurrency = getCurrency(user?.currency || 'USD')
 
@@ -31,7 +33,7 @@ export function FinancialSummary({ data }: FinancialSummaryProps) {
 
   const summaryData = [
     {
-      title: "Total Balance",
+      title: t('dashboard.totalBalance'),
       amount: data.balance,
       change: data.balanceChange,
       isPositive: data.balanceChange >= 0,
@@ -40,7 +42,7 @@ export function FinancialSummary({ data }: FinancialSummaryProps) {
       bgColor: "bg-primary/10",
     },
     {
-      title: "Total Income",
+      title: t('dashboard.totalIncome'),
       amount: data.income,
       change: data.incomeChange,
       isPositive: data.incomeChange >= 0,
@@ -49,7 +51,7 @@ export function FinancialSummary({ data }: FinancialSummaryProps) {
       bgColor: "bg-success/10",
     },
     {
-      title: "Total Expenses",
+      title: t('dashboard.totalExpenses'),
       amount: data.expenses,
       change: data.expensesChange,
       isPositive: data.expensesChange < 0,
@@ -58,7 +60,7 @@ export function FinancialSummary({ data }: FinancialSummaryProps) {
       bgColor: "bg-destructive/10",
     },
     {
-      title: "Total Savings",
+      title: t('dashboard.totalSavings'),
       amount: data.savings,
       change: data.savingsChange,
       isPositive: data.savingsChange >= 0,
@@ -77,15 +79,14 @@ export function FinancialSummary({ data }: FinancialSummaryProps) {
               <div>
                 <div className="flex items-center gap-2">
                   <p className="text-sm text-muted-foreground">{item.title}</p>
-                  {item.title === "Total Balance" && baseCurrency && (
+                  {item.title === t('dashboard.totalBalance') && baseCurrency && (
                     <HoverCard>
                       <HoverCardTrigger>
                         <Info className="h-3 w-3 text-muted-foreground cursor-help" />
                       </HoverCardTrigger>
                       <HoverCardContent className="w-64">
                         <p className="text-xs text-muted-foreground">
-                          Balance shown in {baseCurrency.name} ({baseCurrency.code}).
-                          Multi-currency cards are automatically converted using your exchange rates.
+                          {t('dashboard.balanceTooltip', { currency: baseCurrency.name, code: baseCurrency.code })}
                         </p>
                       </HoverCardContent>
                     </HoverCard>
@@ -101,7 +102,7 @@ export function FinancialSummary({ data }: FinancialSummaryProps) {
                   <span className={`text-sm font-medium ${item.isPositive ? "text-success" : "text-destructive"}`}>
                     {Math.abs(item.change).toFixed(1)}%
                   </span>
-                  <span className="text-sm text-muted-foreground">vs last month</span>
+                  <span className="text-sm text-muted-foreground">{t('dashboard.vsLastMonth')}</span>
                 </div>
               </div>
               <div className={`rounded-lg p-2.5 ${item.bgColor}`}>

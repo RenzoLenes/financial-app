@@ -27,11 +27,14 @@ import { formatCurrency } from "@/lib/utils/format"
 import { toast } from "sonner"
 import { useUserStore } from "@/lib/stores/use-user-store"
 import { getCurrencySymbol } from "@/lib/constants/currencies"
+import { useTranslations } from "next-intl"
 
 const monthsOptions = [3, 6, 12]
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8', '#82CA9D']
 
 export default function ReportsPage() {
+  const t = useTranslations('reports')
+  const tCommon = useTranslations('common')
   const [loading, setLoading] = useState(true)
   const [months, setMonths] = useState(6)
   const [chartType, setChartType] = useState<"line" | "bar">("line")
@@ -47,7 +50,7 @@ export default function ReportsPage() {
         setReportData(data)
       } catch (error) {
         console.error('Error fetching reports:', error)
-        toast.error('Failed to load reports')
+        toast.error(t('failedToLoadReports'))
       } finally {
         setLoading(false)
       }
@@ -71,7 +74,7 @@ export default function ReportsPage() {
   if (loading || !reportData) {
     return (
       <div className="flex justify-center items-center min-h-[400px]">
-        <div className="text-muted-foreground">Loading reports...</div>
+        <div className="text-muted-foreground">{t('loadingReports')}</div>
       </div>
     )
   }
@@ -82,14 +85,14 @@ export default function ReportsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold">Reports</h1>
-        <p className="text-muted-foreground">Analyze your financial data and spending patterns</p>
+        <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <p className="text-muted-foreground">{t('analyzeFinancialData')}</p>
       </div>
 
       {/* Time-Based Analysis */}
       <Card>
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle className="text-lg">Spending Trends</CardTitle>
+          <CardTitle className="text-lg">{t('spendingTrends')}</CardTitle>
           <div className="flex flex-wrap gap-2">
             <div className="flex gap-1">
               {monthsOptions.map((m) => (
@@ -99,7 +102,7 @@ export default function ReportsPage() {
                   size="sm"
                   onClick={() => setMonths(m)}
                 >
-                  {m} months
+                  {m} {t('months')}
                 </Button>
               ))}
             </div>
@@ -109,14 +112,14 @@ export default function ReportsPage() {
                 size="sm"
                 onClick={() => setChartType("line")}
               >
-                Line
+                {t('line')}
               </Button>
               <Button
                 variant={chartType === "bar" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setChartType("bar")}
               >
-                Bar
+                {t('bar')}
               </Button>
             </div>
           </div>
@@ -183,7 +186,7 @@ export default function ReportsPage() {
                 <Wallet className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Avg Income</p>
+                <p className="text-sm text-muted-foreground">{t('avgIncome')}</p>
                 <p className="text-lg font-bold">{formatCurrency(summary.averageIncome, user?.currency)}</p>
               </div>
             </div>
@@ -192,7 +195,7 @@ export default function ReportsPage() {
                 <ArrowUp className="h-5 w-5 text-destructive" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Avg Expenses</p>
+                <p className="text-sm text-muted-foreground">{t('avgExpenses')}</p>
                 <p className="text-lg font-bold">{formatCurrency(summary.averageExpenses, user?.currency)}</p>
               </div>
             </div>
@@ -201,7 +204,7 @@ export default function ReportsPage() {
                 <ArrowDown className="h-5 w-5 text-success" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Total Income</p>
+                <p className="text-sm text-muted-foreground">{t('totalIncome')}</p>
                 <p className="text-lg font-bold text-success">{formatCurrency(summary.totalIncome, user?.currency)}</p>
               </div>
             </div>
@@ -210,7 +213,7 @@ export default function ReportsPage() {
                 <Calendar className="h-5 w-5 text-chart-5" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Net Savings</p>
+                <p className="text-sm text-muted-foreground">{t('netSavings')}</p>
                 <p className={`text-lg font-bold ${summary.netSavings >= 0 ? 'text-success' : 'text-destructive'}`}>
                   {formatCurrency(summary.netSavings, user?.currency)}
                 </p>
@@ -225,7 +228,7 @@ export default function ReportsPage() {
         {/* Pie Chart */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Expenses by Category</CardTitle>
+            <CardTitle className="text-lg">{t('expensesByCategory')}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-64">
@@ -251,7 +254,7 @@ export default function ReportsPage() {
               </ResponsiveContainer>
             </div>
             <div className="mt-4 text-center">
-              <p className="text-sm text-muted-foreground">Total Expenses</p>
+              <p className="text-sm text-muted-foreground">{t('totalExpenses')}</p>
               <p className="text-2xl font-bold">{formatCurrency(summary.totalExpenses, user?.currency)}</p>
             </div>
           </CardContent>
@@ -260,7 +263,7 @@ export default function ReportsPage() {
         {/* Monthly Overview Bar */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Monthly Overview</CardTitle>
+            <CardTitle className="text-lg">{t('monthlyOverview')}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-64">
@@ -289,9 +292,9 @@ export default function ReportsPage() {
       {/* Top Expense Categories */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-lg">Top Expense Categories</CardTitle>
+          <CardTitle className="text-lg">{t('topExpenseCategories')}</CardTitle>
           <Button variant="link" className="text-primary">
-            View All
+            {t('viewAll')}
           </Button>
         </CardHeader>
         <CardContent className="space-y-4">

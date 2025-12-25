@@ -19,6 +19,7 @@ import { toast } from "sonner"
 import { getCurrencySymbol } from "@/lib/constants/currencies"
 import * as LucideIcons from "lucide-react"
 import type { CategoryDTO } from "@/lib/interfaces/category.interface"
+import { useTranslations } from "next-intl"
 
 interface AddTransactionModalProps {
   open: boolean
@@ -26,6 +27,8 @@ interface AddTransactionModalProps {
 }
 
 export function AddTransactionModal({ open, onOpenChange }: AddTransactionModalProps) {
+  const t = useTranslations('transactions')
+  const tCommon = useTranslations('common')
   const { cards, setCards } = useCardsStore()
   const { addTransaction } = useTransactionsStore()
 
@@ -94,7 +97,7 @@ export function AddTransactionModal({ open, onOpenChange }: AddTransactionModalP
 
   const handleSubmit = async () => {
     if (!description || !amount || !categoryId) {
-      toast.error('Please fill in all required fields')
+      toast.error(t('fillRequiredFields'))
       return
     }
 
@@ -126,11 +129,11 @@ export function AddTransactionModal({ open, onOpenChange }: AddTransactionModalP
         resetForm()
         onOpenChange(false)
       } else {
-        toast.error(result.error || 'Failed to create transaction')
+        toast.error(result.error || t('failedToCreateTransaction'))
       }
     } catch (error) {
       console.error('Error creating transaction:', error)
-      toast.error('Failed to create transaction')
+      toast.error(t('failedToCreateTransaction'))
     } finally {
       setIsSubmitting(false)
     }
@@ -140,7 +143,7 @@ export function AddTransactionModal({ open, onOpenChange }: AddTransactionModalP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add Transaction</DialogTitle>
+          <DialogTitle>{t('addTransaction')}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
@@ -152,7 +155,7 @@ export function AddTransactionModal({ open, onOpenChange }: AddTransactionModalP
               className="flex-1"
               onClick={() => setType("income")}
             >
-              Income
+              {t('income')}
             </Button>
             <Button
               type="button"
@@ -160,7 +163,7 @@ export function AddTransactionModal({ open, onOpenChange }: AddTransactionModalP
               className="flex-1"
               onClick={() => setType("expense")}
             >
-              Expense
+              {t('expense')}
             </Button>
           </div>
 
@@ -180,14 +183,14 @@ export function AddTransactionModal({ open, onOpenChange }: AddTransactionModalP
 
           {/* Description */}
           <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">{t('description')}</Label>
             <div className="relative">
               <Pencil className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="e.g., Grocery run"
+                placeholder={t('enterDescription')}
                 className="pl-9"
               />
             </div>
@@ -196,15 +199,15 @@ export function AddTransactionModal({ open, onOpenChange }: AddTransactionModalP
           {/* Category and Date */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Category</Label>
+              <Label>{t('category')}</Label>
               <Select value={categoryId} onValueChange={setCategoryId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select" />
+                  <SelectValue placeholder={t('selectCategory')} />
                 </SelectTrigger>
                 <SelectContent>
                   {categories.length === 0 ? (
                     <div className="px-2 py-6 text-center text-sm text-muted-foreground">
-                      No categories found
+                      {t('noCategoriesFound')}
                     </div>
                   ) : (
                     categories.map((cat) => {
@@ -229,7 +232,7 @@ export function AddTransactionModal({ open, onOpenChange }: AddTransactionModalP
             </div>
 
             <div className="space-y-2">
-              <Label>Date</Label>
+              <Label>{t('date')}</Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
@@ -237,7 +240,7 @@ export function AddTransactionModal({ open, onOpenChange }: AddTransactionModalP
                     className={cn("w-full justify-start text-left font-normal", !date && "text-muted-foreground")}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {date ? format(date, "MM/dd/yyyy") : "Pick a date"}
+                    {date ? format(date, "MM/dd/yyyy") : t('selectDate')}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
@@ -249,7 +252,7 @@ export function AddTransactionModal({ open, onOpenChange }: AddTransactionModalP
 
           {/* Card Selection */}
           <div className="space-y-2">
-            <Label>Card / Account</Label>
+            <Label>{t('card')}</Label>
             <Select
               value={cardId}
               onValueChange={(value) => {
@@ -260,7 +263,7 @@ export function AddTransactionModal({ open, onOpenChange }: AddTransactionModalP
               }}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Select card (optional)" />
+                <SelectValue placeholder={t('selectCard')} />
               </SelectTrigger>
               <SelectContent>
                 {cards.map((card) => (
@@ -277,13 +280,13 @@ export function AddTransactionModal({ open, onOpenChange }: AddTransactionModalP
           {/* Notes */}
           <div className="space-y-2">
             <Label htmlFor="notes">
-              Notes <span className="text-muted-foreground">(Optional)</span>
+              {t('notes')} <span className="text-muted-foreground">({tCommon('optional')})</span>
             </Label>
             <Textarea
               id="notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Add any additional details..."
+              placeholder={t('notesPlaceholder')}
               rows={3}
             />
           </div>
@@ -291,10 +294,10 @@ export function AddTransactionModal({ open, onOpenChange }: AddTransactionModalP
 
         <div className="flex gap-3">
           <Button variant="outline" onClick={() => onOpenChange(false)} className="flex-1" disabled={isSubmitting}>
-            Cancel
+            {tCommon('cancel')}
           </Button>
           <Button onClick={handleSubmit} className="flex-1" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving...' : 'Save Transaction'}
+            {isSubmitting ? tCommon('saving') : t('saveTransaction')}
           </Button>
         </div>
       </DialogContent>

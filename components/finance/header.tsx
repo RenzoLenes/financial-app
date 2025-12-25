@@ -20,8 +20,10 @@ import { useUserStore } from "@/lib/stores/use-user-store"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
+import { useTranslations } from "next-intl"
 
 export function Header() {
+  const t = useTranslations()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { user, setUser } = useUserStore()
   const router = useRouter()
@@ -48,11 +50,11 @@ export function Header() {
     try {
       const supabase = createClient()
       await supabase.auth.signOut()
-      toast.success('Logged out successfully')
+      toast.success(t('auth.loggedOutSuccessfully'))
       router.push('/login')
     } catch (error) {
       console.error('Logout error:', error)
-      toast.error('Failed to logout')
+      toast.error(t('auth.failedToLogout'))
     }
   }
 
@@ -75,14 +77,14 @@ export function Header() {
           {/* Search */}
           <div className="relative hidden md:block">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input type="search" placeholder="Search transactions..." className="w-64 pl-9 lg:w-80" />
+            <Input type="search" placeholder={t('transactions.searchTransactions')} className="w-64 pl-9 lg:w-80" />
           </div>
         </div>
 
         <div className="flex items-center gap-3">
           <Button onClick={() => setIsModalOpen(true)} className="gap-2">
             <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">Add Transaction</span>
+            <span className="hidden sm:inline">{t('transactions.addTransaction')}</span>
           </Button>
 
           <Button variant="ghost" size="icon" className="relative">
@@ -107,12 +109,12 @@ export function Header() {
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => router.push('/settings')}>
                 <Settings className="mr-2 h-4 w-4" />
-                Settings
+                {t('navigation.settings')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
-                Log out
+                {t('auth.logOut')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

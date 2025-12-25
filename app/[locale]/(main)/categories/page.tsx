@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useTranslations } from 'next-intl'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -21,6 +22,8 @@ import { toast } from "sonner"
 import type { CategoryWithCount } from "@/lib/interfaces/category.interface"
 
 export default function CategoriesPage() {
+  const t = useTranslations('categories')
+  const tCommon = useTranslations('common')
   const [activeTab, setActiveTab] = useState<"expense" | "income">("expense")
   const [categories, setCategories] = useState<CategoryWithCount[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -75,7 +78,7 @@ export default function CategoriesPage() {
           throw new Error(error.error || "Failed to update category")
         }
 
-        toast.success("Category updated successfully")
+        toast.success(t('categoryUpdated'))
       } else {
         // Create new category
         const response = await fetch("/api/categories", {
@@ -89,7 +92,7 @@ export default function CategoriesPage() {
           throw new Error(error.error || "Failed to create category")
         }
 
-        toast.success("Category created successfully")
+        toast.success(t('categoryAdded'))
       }
 
       fetchCategories()
@@ -114,7 +117,7 @@ export default function CategoriesPage() {
         throw new Error(error.error || "Failed to delete category")
       }
 
-      toast.success("Category deleted successfully")
+      toast.success(t('categoryDeleted'))
       fetchCategories()
       setDeleteDialogOpen(false)
       setDeletingCategory(null)
@@ -143,9 +146,9 @@ export default function CategoriesPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Categories</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t('title')}</h1>
         <p className="text-muted-foreground">
-          Manage your transaction categories. Create custom categories or edit existing ones.
+          {t('description')}
         </p>
       </div>
 
@@ -154,14 +157,14 @@ export default function CategoriesPage() {
         <div className="flex items-center justify-between">
           <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "expense" | "income")} className="flex-1">
             <TabsList>
-              <TabsTrigger value="expense">Expense Categories</TabsTrigger>
-              <TabsTrigger value="income">Income Categories</TabsTrigger>
+              <TabsTrigger value="expense">{t('expenseCategories')}</TabsTrigger>
+              <TabsTrigger value="income">{t('incomeCategories')}</TabsTrigger>
             </TabsList>
           </Tabs>
 
           <Button onClick={openCreateModal} className="ml-4">
             <Plus className="mr-2 h-4 w-4" />
-            Add Category
+            {t('addCategory')}
           </Button>
         </div>
 
@@ -188,13 +191,13 @@ export default function CategoriesPage() {
               <div className="rounded-full bg-muted p-3 mb-4">
                 <Plus className="h-6 w-6 text-muted-foreground" />
               </div>
-              <h3 className="font-semibold text-lg mb-1">No categories yet</h3>
+              <h3 className="font-semibold text-lg mb-1">{t('noCategoriesYet')}</h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Create your first {activeTab} category to get started
+                {t('createFirstCategory', { type: activeTab })}
               </p>
               <Button onClick={openCreateModal}>
                 <Plus className="mr-2 h-4 w-4" />
-                Add Category
+                {t('addCategory')}
               </Button>
             </CardContent>
           </Card>
@@ -217,11 +220,11 @@ export default function CategoriesPage() {
                       <div className="flex-1 min-w-0">
                         <h3 className="font-semibold truncate">{category.name}</h3>
                         <p className="text-sm text-muted-foreground">
-                          {category.transactionCount} {category.transactionCount === 1 ? "transaction" : "transactions"}
+                          {t('transactionCount', { count: category.transactionCount })}
                         </p>
                         {category.isDefault && (
                           <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary mt-1">
-                            Default
+                            {t('default')}
                           </span>
                         )}
                       </div>
@@ -241,7 +244,7 @@ export default function CategoriesPage() {
                           className="h-8 w-8 text-destructive hover:text-destructive"
                           onClick={() => openDeleteDialog(category)}
                           disabled={category.isDefault}
-                          title={category.isDefault ? "Cannot delete default categories" : "Delete category"}
+                          title={category.isDefault ? t('cannotDeleteDefault') : t('deleteCategory')}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -270,31 +273,29 @@ export default function CategoriesPage() {
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
               <AlertTriangle className="h-5 w-5 text-destructive" />
-              Delete Category
+              {t('deleteCategory')}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {deletingCategory && deletingCategory.transactionCount > 0 ? (
                 <>
-                  Cannot delete &quot;{deletingCategory.name}&quot; because it has{" "}
-                  <strong>{deletingCategory.transactionCount} associated transaction
-                  {deletingCategory.transactionCount > 1 ? "s" : ""}</strong>.
+                  {t('cannotDelete', { name: deletingCategory.name, count: deletingCategory.transactionCount })}
                   <br /><br />
-                  Please reassign or delete those transactions first.
+                  {t('reassignFirst')}
                 </>
               ) : (
                 <>
-                  Are you sure you want to delete &quot;{deletingCategory?.name}&quot;?
+                  {t('deleteConfirmation', { name: deletingCategory?.name })}
                   <br />
-                  This action cannot be undone.
+                  {tCommon('thisActionCannotBeUndone')}
                 </>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tCommon('cancel')}</AlertDialogCancel>
             {deletingCategory && deletingCategory.transactionCount === 0 && (
               <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
-                Delete
+                {tCommon('delete')}
               </AlertDialogAction>
             )}
           </AlertDialogFooter>

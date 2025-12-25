@@ -11,28 +11,32 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { SettingsLayout } from "@/components/settings/settings-layout"
 import { toast } from "sonner"
 import { changePassword } from "@/app/actions/password"
+import { useTranslations } from "next-intl"
 
 interface PasswordRequirement {
-  label: string
+  labelKey: string
   test: (password: string) => boolean
 }
 
-const passwordRequirements: PasswordRequirement[] = [
-  { label: "At least 8 characters", test: (p) => p.length >= 8 },
-  { label: "Contains uppercase letter", test: (p) => /[A-Z]/.test(p) },
-  { label: "Contains lowercase letter", test: (p) => /[a-z]/.test(p) },
-  { label: "Contains number", test: (p) => /\d/.test(p) },
-  { label: "Contains special character (!@#$%^&*)", test: (p) => /[!@#$%^&*]/.test(p) },
-]
-
-function getPasswordStrength(password: string): { strength: number; label: string; color: string } {
-  const passedRequirements = passwordRequirements.filter((req) => req.test(password)).length
-  if (passedRequirements <= 2) return { strength: 33, label: "Weak", color: "bg-destructive" }
-  if (passedRequirements <= 4) return { strength: 66, label: "Medium", color: "bg-warning" }
-  return { strength: 100, label: "Strong", color: "bg-success" }
+function getPasswordStrength(password: string, requirements: PasswordRequirement[], t: any): { strength: number; label: string; color: string } {
+  const passedRequirements = requirements.filter((req) => req.test(password)).length
+  if (passedRequirements <= 2) return { strength: 33, label: t('passwordStrengthWeak'), color: "bg-destructive" }
+  if (passedRequirements <= 4) return { strength: 66, label: t('passwordStrengthMedium'), color: "bg-warning" }
+  return { strength: 100, label: t('passwordStrengthStrong'), color: "bg-success" }
 }
 
 export default function PasswordSettingsPage() {
+  const t = useTranslations('settings')
+  const tCommon = useTranslations('common')
+
+  const passwordRequirements: PasswordRequirement[] = [
+    { labelKey: "atLeast8Characters", test: (p) => p.length >= 8 },
+    { labelKey: "containsUppercase", test: (p) => /[A-Z]/.test(p) },
+    { labelKey: "containsLowercase", test: (p) => /[a-z]/.test(p) },
+    { labelKey: "containsNumber", test: (p) => /\d/.test(p) },
+    { labelKey: "containsSpecial", test: (p) => /[!@#$%^&*]/.test(p) },
+  ]
+
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)
   const [showNewPassword, setShowNewPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
@@ -52,14 +56,14 @@ export default function PasswordSettingsPage() {
     }))
   }
 
-  const passwordStrength = useMemo(() => getPasswordStrength(formData.newPassword), [formData.newPassword])
+  const passwordStrength = useMemo(() => getPasswordStrength(formData.newPassword, passwordRequirements, t), [formData.newPassword, t])
 
   const passwordsMatch = formData.newPassword === formData.confirmPassword && formData.confirmPassword !== ""
 
   const isFormValid = useMemo(() => {
     const allRequirementsMet = passwordRequirements.every((req) => req.test(formData.newPassword))
     return formData.currentPassword !== "" && allRequirementsMet && passwordsMatch
-  }, [formData, passwordsMatch])
+  }, [formData, passwordsMatch, passwordRequirements])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -74,42 +78,42 @@ export default function PasswordSettingsPage() {
       })
 
       if (result.success) {
-        toast.success(result.message || 'Password updated successfully')
+        toast.success(result.message || t('passwordUpdated'))
         setFormData({
           currentPassword: "",
           newPassword: "",
           confirmPassword: "",
         })
       } else {
-        toast.error(result.error || 'Failed to change password')
+        toast.error(result.error || t('failedToUpdatePassword'))
       }
     } catch (error) {
       console.error('Error changing password:', error)
-      toast.error('Failed to change password')
+      toast.error(t('failedToUpdatePassword'))
     } finally {
       setIsSubmitting(false)
     }
   }
 
   return (
-    <SettingsLayout title="Settings" breadcrumb="Password">
+    <SettingsLayout title={t('title')} breadcrumb={t('password')}>
       <Card>
         <CardHeader>
-          <CardTitle>Password</CardTitle>
-          <p className="text-sm text-muted-foreground">Update your password to keep your account secure.</p>
+          <CardTitle>{t('password')}</CardTitle>
+          <p className="text-sm text-muted-foreground">{t('updatePasswordSecure')}</p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Current Password */}
             <div className="space-y-2">
-              <Label htmlFor="currentPassword">Current Password</Label>
+              <Label htmlFor="currentPassword">{t('currentPassword')}</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="currentPassword"
                   name="currentPassword"
                   type={showCurrentPassword ? "text" : "password"}
-                  placeholder="Enter current password"
+                  placeholder={t('enterCurrentPassword')}
                   value={formData.currentPassword}
                   onChange={handleInputChange}
                   className="pl-9 pr-10"
@@ -126,14 +130,14 @@ export default function PasswordSettingsPage() {
 
             {/* New Password */}
             <div className="space-y-2">
-              <Label htmlFor="newPassword">New Password</Label>
+              <Label htmlFor="newPassword">{t('newPassword')}</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="newPassword"
                   name="newPassword"
                   type={showNewPassword ? "text" : "password"}
-                  placeholder="Enter new password"
+                  placeholder={t('enterNewPassword')}
                   value={formData.newPassword}
                   onChange={handleInputChange}
                   className="pl-9 pr-10"
@@ -158,9 +162,9 @@ export default function PasswordSettingsPage() {
                   </div>
                   <p
                     className={`text-sm font-medium ${
-                      passwordStrength.label === "Weak"
+                      passwordStrength.label === t('passwordStrengthWeak')
                         ? "text-destructive"
-                        : passwordStrength.label === "Medium"
+                        : passwordStrength.label === t('passwordStrengthMedium')
                           ? "text-warning-foreground"
                           : "text-success"
                     }`}
@@ -176,7 +180,7 @@ export default function PasswordSettingsPage() {
               <div className="flex items-start gap-3">
                 <Info className="h-5 w-5 text-primary mt-0.5" />
                 <div className="space-y-2">
-                  <p className="text-sm font-medium">Password Requirements</p>
+                  <p className="text-sm font-medium">{t('passwordRequirements')}</p>
                   <ul className="space-y-1">
                     {passwordRequirements.map((req, index) => {
                       const isMet = req.test(formData.newPassword)
@@ -187,7 +191,7 @@ export default function PasswordSettingsPage() {
                           ) : (
                             <X className="h-4 w-4 text-muted-foreground" />
                           )}
-                          <span className={isMet ? "text-success" : "text-muted-foreground"}>{req.label}</span>
+                          <span className={isMet ? "text-success" : "text-muted-foreground"}>{t(req.labelKey)}</span>
                         </li>
                       )
                     })}
@@ -198,14 +202,14 @@ export default function PasswordSettingsPage() {
 
             {/* Confirm Password */}
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm New Password</Label>
+              <Label htmlFor="confirmPassword">{t('confirmNewPassword')}</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="confirmPassword"
                   name="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
-                  placeholder="Re-enter new password"
+                  placeholder={t('reEnterNewPassword')}
                   value={formData.confirmPassword}
                   onChange={handleInputChange}
                   className="pl-9 pr-10"
@@ -228,7 +232,7 @@ export default function PasswordSettingsPage() {
                 )}
               </div>
               {formData.confirmPassword && !passwordsMatch && (
-                <p className="text-sm text-destructive">Passwords do not match</p>
+                <p className="text-sm text-destructive">{t('passwordsDoNotMatchError')}</p>
               )}
             </div>
 
@@ -241,19 +245,19 @@ export default function PasswordSettingsPage() {
               />
               <div className="space-y-1">
                 <Label htmlFor="requirePassword" className="text-sm font-medium cursor-pointer">
-                  Require password on sensitive actions
+                  {t('requirePasswordSensitive')}
                 </Label>
-                <p className="text-sm text-muted-foreground">Add an extra layer of security for important changes</p>
+                <p className="text-sm text-muted-foreground">{t('extraLayerSecurity')}</p>
               </div>
             </div>
 
             {/* Actions */}
             <div className="flex justify-end gap-3 pt-4 border-t">
               <Button type="button" variant="outline">
-                Cancel
+                {tCommon('cancel')}
               </Button>
               <Button type="submit" disabled={!isFormValid || isSubmitting}>
-                {isSubmitting ? "Updating..." : "Update Password"}
+                {isSubmitting ? t('updating') : t('updatePassword')}
               </Button>
             </div>
           </form>

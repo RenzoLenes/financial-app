@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useTranslations } from 'next-intl'
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -28,6 +29,9 @@ const colorPresets = [
 ]
 
 export function CategoryModal({ open, onOpenChange, onSave, category, defaultType = "expense" }: CategoryModalProps) {
+  const t = useTranslations('categories')
+  const tCommon = useTranslations('common')
+  const tTransactions = useTranslations('transactions')
   const [name, setName] = useState("")
   const [icon, setIcon] = useState("ShoppingCart")
   const [color, setColor] = useState("#FF6B6B")
@@ -71,19 +75,19 @@ export function CategoryModal({ open, onOpenChange, onSave, category, defaultTyp
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>
-              {category ? "Edit Category" : "Add Category"}
+              {category ? t('editCategory') : t('addCategory')}
             </DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             {/* Category Name */}
             <div className="space-y-2">
-              <Label htmlFor="name">Category Name</Label>
+              <Label htmlFor="name">{t('categoryName')}</Label>
               <Input
                 id="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., Food & Dining"
+                placeholder={t('enterCategoryName')}
                 required
                 maxLength={50}
               />
@@ -92,14 +96,14 @@ export function CategoryModal({ open, onOpenChange, onSave, category, defaultTyp
             {/* Transaction Type (only for new categories) */}
             {!category && (
               <div className="space-y-2">
-                <Label htmlFor="type">Transaction Type</Label>
+                <Label htmlFor="type">{tTransactions('transactionType')}</Label>
                 <Select value={transactionType} onValueChange={(value: "income" | "expense") => setTransactionType(value)}>
                   <SelectTrigger id="type">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="expense">Expense</SelectItem>
-                    <SelectItem value="income">Income</SelectItem>
+                    <SelectItem value="expense">{tTransactions('expense')}</SelectItem>
+                    <SelectItem value="income">{tTransactions('income')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -107,7 +111,7 @@ export function CategoryModal({ open, onOpenChange, onSave, category, defaultTyp
 
             {/* Icon Selector */}
             <div className="space-y-2">
-              <Label htmlFor="icon">Icon</Label>
+              <Label htmlFor="icon">{t('icon')}</Label>
               <Popover open={iconPopoverOpen} onOpenChange={setIconPopoverOpen}>
                 <PopoverTrigger asChild>
                   <Button
@@ -157,7 +161,7 @@ export function CategoryModal({ open, onOpenChange, onSave, category, defaultTyp
 
             {/* Color Picker */}
             <div className="space-y-2">
-              <Label htmlFor="color">Color</Label>
+              <Label htmlFor="color">{t('color')}</Label>
               <div className="flex items-center gap-2">
                 <Input
                   id="color"
@@ -194,7 +198,7 @@ export function CategoryModal({ open, onOpenChange, onSave, category, defaultTyp
 
             {/* Preview */}
             <div className="space-y-2">
-              <Label>Preview</Label>
+              <Label>{t('preview')}</Label>
               <div className="flex items-center gap-3 rounded-lg border p-4">
                 <div
                   className="flex h-10 w-10 items-center justify-center rounded-lg"
@@ -203,7 +207,7 @@ export function CategoryModal({ open, onOpenChange, onSave, category, defaultTyp
                   <IconComponent className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <p className="font-medium">{name || "Category Name"}</p>
+                  <p className="font-medium">{name || t('categoryName')}</p>
                   <p className="text-xs text-muted-foreground capitalize">{transactionType}</p>
                 </div>
               </div>
@@ -217,10 +221,10 @@ export function CategoryModal({ open, onOpenChange, onSave, category, defaultTyp
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
             >
-              Cancel
+              {tCommon('cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting || !name.trim()}>
-              {isSubmitting ? "Saving..." : category ? "Update" : "Create"}
+              {isSubmitting ? tCommon('saving') : category ? tCommon('update') : tCommon('create')}
             </Button>
           </DialogFooter>
         </form>

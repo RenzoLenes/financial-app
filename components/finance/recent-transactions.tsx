@@ -4,6 +4,7 @@ import { Tv, Banknote, Coffee, ShoppingBag, Dumbbell, Plane, Zap, Utensils, Tren
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatCurrency, formatTime } from "@/lib/utils/format"
 import type { Transaction } from "@/lib/types"
+import { useTranslations } from "next-intl"
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   tv: Tv,
@@ -22,14 +23,15 @@ interface RecentTransactionsProps {
 }
 
 export function RecentTransactions({ transactions }: RecentTransactionsProps) {
+  const t = useTranslations()
   const recentTransactions = transactions.slice(0, 5)
 
   return (
     <Card className="h-fit">
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="text-lg font-semibold">Recent Transactions</CardTitle>
+        <CardTitle className="text-lg font-semibold">{t('dashboard.recentTransactions')}</CardTitle>
         <Link href="/transactions" className="text-sm text-primary hover:underline">
-          View all
+          {t('common.viewAll')}
         </Link>
       </CardHeader>
       <CardContent className="space-y-4">

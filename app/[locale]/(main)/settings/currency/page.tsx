@@ -14,6 +14,7 @@ import { SettingsLayout } from "@/components/settings/settings-layout"
 import { toast } from "sonner"
 import { updateCurrencySettings } from "@/app/actions/user"
 import { cn } from "@/lib/utils"
+import { useTranslations } from "next-intl"
 
 const popularCurrencies = [
   { code: "USD", name: "United States Dollar", symbol: "$", flag: "🇺🇸" },
@@ -34,6 +35,8 @@ const popularCurrencies = [
 ]
 
 export default function CurrencySettingsPage() {
+  const t = useTranslations('settings')
+  const tCommon = useTranslations('common')
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCurrency, setSelectedCurrency] = useState("USD")
@@ -82,7 +85,7 @@ export default function CurrencySettingsPage() {
         }
       } catch (error) {
         console.error('Error loading currency settings:', error)
-        toast.error('Failed to load settings')
+        toast.error(t('currencySettings.errorLoading'))
       } finally {
         setLoading(false)
       }
@@ -171,13 +174,13 @@ export default function CurrencySettingsPage() {
       })
 
       if (result.success) {
-        toast.success(result.message || 'Currency settings updated successfully')
+        toast.success(result.message || t('currencySettings.saveSuccess'))
       } else {
-        toast.error(result.error || 'Failed to update currency settings')
+        toast.error(result.error || t('currencySettings.saveError'))
       }
     } catch (error) {
       console.error('Error saving currency settings:', error)
-      toast.error('Failed to save currency settings')
+      toast.error(t('currencySettings.saveError'))
     } finally {
       setIsSubmitting(false)
     }
@@ -185,20 +188,20 @@ export default function CurrencySettingsPage() {
 
   if (loading) {
     return (
-      <SettingsLayout title="Settings" breadcrumb="Currency">
-        <div className="flex justify-center items-center min-h-[400px]">Loading settings...</div>
+      <SettingsLayout title={t('title')} breadcrumb={t('currencySettings.title')}>
+        <div className="flex justify-center items-center min-h-[400px]">{tCommon('loading')}</div>
       </SettingsLayout>
     )
   }
 
   return (
-    <SettingsLayout title="Settings" breadcrumb="Currency">
+    <SettingsLayout title={t('title')} breadcrumb={t('currencySettings.title')}>
       <div className="space-y-6">
         {/* Primary Currency */}
         <Card>
           <CardHeader>
-            <CardTitle>Currency</CardTitle>
-            <p className="text-sm text-muted-foreground">Manage currency preferences and display settings.</p>
+            <CardTitle>{t('currencySettings.title')}</CardTitle>
+            <p className="text-sm text-muted-foreground">{t('currencySettings.description')}</p>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Current Currency Display */}
@@ -210,7 +213,7 @@ export default function CurrencySettingsPage() {
                 <p className="font-semibold">
                   {selectedCurrencyData?.name} ({selectedCurrencyData?.code})
                 </p>
-                <p className="text-sm text-muted-foreground">Current primary currency</p>
+                <p className="text-sm text-muted-foreground">{t('currencySettings.currentPrimary')}</p>
               </div>
             </div>
 
@@ -219,7 +222,7 @@ export default function CurrencySettingsPage() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Search currencies..."
+                  placeholder={t('currencySettings.searchPlaceholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-9"
@@ -254,19 +257,19 @@ export default function CurrencySettingsPage() {
         {/* Display Settings */}
         <Card>
           <CardHeader>
-            <CardTitle>Display Settings</CardTitle>
-            <p className="text-sm text-muted-foreground">Configure how currency values are displayed.</p>
+            <CardTitle>{t('currencySettings.displaySettings')}</CardTitle>
+            <p className="text-sm text-muted-foreground">{t('currencySettings.displayDescription')}</p>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Preview */}
             <div className="rounded-lg border p-4 text-center">
-              <p className="text-sm text-muted-foreground mb-2">Preview</p>
+              <p className="text-sm text-muted-foreground mb-2">{t('currencySettings.preview')}</p>
               <p className="text-3xl font-bold">{formatExample()}</p>
             </div>
 
             {/* Currency Format */}
             <div className="space-y-3">
-              <Label>Currency Format</Label>
+              <Label>{t('currencySettings.format')}</Label>
               <RadioGroup
                 value={currencyFormat}
                 onValueChange={setCurrencyFormat}
@@ -274,19 +277,19 @@ export default function CurrencySettingsPage() {
               >
                 <label className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted">
                   <RadioGroupItem value="symbol-before" />
-                  <span>{`Symbol before: ${selectedCurrencyData?.symbol} 1,234.56`}</span>
+                  <span>{t('currencySettings.symbolBefore')}: {selectedCurrencyData?.symbol} 1,234.56</span>
                 </label>
                 <label className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted">
                   <RadioGroupItem value="symbol-after" />
-                  <span>{`Symbol after: 1,234.56 ${selectedCurrencyData?.symbol}`}</span>
+                  <span>{t('currencySettings.symbolAfter')}: 1,234.56 {selectedCurrencyData?.symbol}</span>
                 </label>
                 <label className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted">
                   <RadioGroupItem value="code-before" />
-                  <span>{`Code before: ${selectedCurrencyData?.code} 1,234.56`}</span>
+                  <span>{t('currencySettings.codeBefore')}: {selectedCurrencyData?.code} 1,234.56</span>
                 </label>
                 <label className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted">
                   <RadioGroupItem value="code-after" />
-                  <span>{`Code after: 1,234.56 ${selectedCurrencyData?.code}`}</span>
+                  <span>{t('currencySettings.codeAfter')}: 1,234.56 {selectedCurrencyData?.code}</span>
                 </label>
               </RadioGroup>
             </div>
@@ -294,37 +297,37 @@ export default function CurrencySettingsPage() {
             {/* Separators */}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-3">
-                <Label>Decimal Separator</Label>
+                <Label>{t('currencySettings.decimalSeparator')}</Label>
                 <RadioGroup value={decimalSeparator} onValueChange={setDecimalSeparator}>
                   <label className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted">
                     <RadioGroupItem value="period" />
-                    <span>Period (.) - 1,234.56</span>
+                    <span>{t('currencySettings.period')} (.) - 1,234.56</span>
                   </label>
                   <label className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted">
                     <RadioGroupItem value="comma" />
-                    <span>Comma (,) - 1.234,56</span>
+                    <span>{t('currencySettings.comma')} (,) - 1.234,56</span>
                   </label>
                 </RadioGroup>
               </div>
 
               <div className="space-y-3">
-                <Label>Thousand Separator</Label>
+                <Label>{t('currencySettings.thousandSeparator')}</Label>
                 <RadioGroup value={thousandSeparator} onValueChange={setThousandSeparator}>
                   <label className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted">
                     <RadioGroupItem value="comma" />
-                    <span>Comma (,) - 1,234.56</span>
+                    <span>{t('currencySettings.comma')} (,) - 1,234.56</span>
                   </label>
                   <label className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted">
                     <RadioGroupItem value="period" />
-                    <span>Period (.) - 1.234,56</span>
+                    <span>{t('currencySettings.period')} (.) - 1.234,56</span>
                   </label>
                   <label className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted">
                     <RadioGroupItem value="space" />
-                    <span>Space - 1 234.56</span>
+                    <span>{t('currencySettings.space')} - 1 234.56</span>
                   </label>
                   <label className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted">
                     <RadioGroupItem value="none" />
-                    <span>None - 1234.56</span>
+                    <span>{t('currencySettings.none')} - 1234.56</span>
                   </label>
                 </RadioGroup>
               </div>
@@ -332,7 +335,7 @@ export default function CurrencySettingsPage() {
 
             {/* Decimal Places */}
             <div className="space-y-2">
-              <Label>Decimal Places</Label>
+              <Label>{t('currencySettings.decimalPlaces')}</Label>
               <Select value={decimalPlaces} onValueChange={setDecimalPlaces}>
                 <SelectTrigger className="w-32">
                   <SelectValue />
@@ -352,21 +355,21 @@ export default function CurrencySettingsPage() {
         {/* Multi-Currency Support */}
         <Card>
           <CardHeader>
-            <CardTitle>Multi-Currency Support</CardTitle>
-            <p className="text-sm text-muted-foreground">Track accounts in different currencies.</p>
+            <CardTitle>{t('currencySettings.multiCurrency')}</CardTitle>
+            <p className="text-sm text-muted-foreground">{t('currencySettings.multiCurrencyDescription')}</p>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <Label>Enable multi-currency accounts</Label>
-                <p className="text-sm text-muted-foreground">Track accounts in different currencies</p>
+                <Label>{t('currencySettings.enableMulti')}</Label>
+                <p className="text-sm text-muted-foreground">{t('currencySettings.multiCurrencyDescription')}</p>
               </div>
               <Switch checked={multiCurrencyEnabled} onCheckedChange={setMultiCurrencyEnabled} />
             </div>
 
             {multiCurrencyEnabled && (
               <div className="space-y-4">
-                <Label>Secondary Currencies</Label>
+                <Label>{t('currencySettings.secondaryCurrencies')}</Label>
                 <div className="flex flex-wrap gap-2">
                   {secondaryCurrencies.map((code) => {
                     const currency = popularCurrencies.find((c) => c.code === code)
@@ -385,7 +388,7 @@ export default function CurrencySettingsPage() {
                 </div>
                 <Select onValueChange={handleAddSecondaryCurrency}>
                   <SelectTrigger className="w-48">
-                    <SelectValue placeholder="+ Add Currency" />
+                    <SelectValue placeholder={t('currencySettings.addCurrency')} />
                   </SelectTrigger>
                   <SelectContent>
                     {popularCurrencies
@@ -405,13 +408,13 @@ export default function CurrencySettingsPage() {
         {/* Exchange Rate Settings */}
         <Card>
           <CardHeader>
-            <CardTitle>Exchange Rate Settings</CardTitle>
+            <CardTitle>{t('currencySettings.exchangeRates')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <Label>Automatically update exchange rates</Label>
-                <p className="text-sm text-muted-foreground">Keep rates current with market values</p>
+                <Label>{t('currencySettings.autoUpdate')}</Label>
+                <p className="text-sm text-muted-foreground">{t('currencySettings.autoUpdateDescription')}</p>
               </div>
               <Switch checked={autoUpdateRates} onCheckedChange={setAutoUpdateRates} />
             </div>
@@ -419,25 +422,25 @@ export default function CurrencySettingsPage() {
             {autoUpdateRates && (
               <div className="flex items-center gap-4">
                 <div className="space-y-2">
-                  <Label>Update Frequency</Label>
+                  <Label>{t('currencySettings.updateFrequency')}</Label>
                   <Select value={updateFrequency} onValueChange={setUpdateFrequency}>
                     <SelectTrigger className="w-40">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="realtime">Real-time</SelectItem>
-                      <SelectItem value="daily">Daily</SelectItem>
-                      <SelectItem value="weekly">Weekly</SelectItem>
-                      <SelectItem value="manual">Manual</SelectItem>
+                      <SelectItem value="realtime">{t('currencySettings.realtime')}</SelectItem>
+                      <SelectItem value="daily">{t('currencySettings.daily')}</SelectItem>
+                      <SelectItem value="weekly">{t('currencySettings.weekly')}</SelectItem>
+                      <SelectItem value="manual">{t('currencySettings.manual')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm text-muted-foreground">Last updated: Dec 8, 2025 at 10:30 AM</p>
+                  <p className="text-sm text-muted-foreground">{t('currencySettings.lastUpdated')}</p>
                 </div>
                 <Button variant="outline" size="sm" className="gap-2 bg-transparent">
                   <RefreshCw className="h-4 w-4" />
-                  Update Now
+                  {t('currencySettings.updateNow')}
                 </Button>
               </div>
             )}
@@ -446,15 +449,15 @@ export default function CurrencySettingsPage() {
             <div className="flex items-start gap-3 rounded-lg bg-muted p-4">
               <AlertCircle className="h-5 w-5 text-muted-foreground mt-0.5" />
               <p className="text-sm text-muted-foreground">
-                Exchange rates are provided for reference only and may differ from actual market rates.
+                {t('currencySettings.ratesDisclaimer')}
               </p>
             </div>
 
             {/* Actions */}
             <div className="flex justify-end gap-3 pt-4 border-t">
-              <Button variant="outline">Cancel</Button>
+              <Button variant="outline">{tCommon('cancel')}</Button>
               <Button onClick={handleSave} disabled={isSubmitting}>
-                {isSubmitting ? "Saving..." : "Save Changes"}
+                {isSubmitting ? t('currencySettings.saving') : t('currencySettings.saveChanges')}
               </Button>
             </div>
           </CardContent>

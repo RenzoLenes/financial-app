@@ -17,6 +17,7 @@ import { EditCardModal } from "@/components/finance/edit-card-modal"
 import { DeleteCardDialog } from "@/components/finance/delete-card-dialog"
 import { toast } from "sonner"
 import type { Card as PrismaCard } from "@/lib/types"
+import { useTranslations } from "next-intl"
 
 type CardWithMetrics = PrismaCard & {
   transaction_count: number
@@ -26,6 +27,9 @@ type CardWithMetrics = PrismaCard & {
 }
 
 export default function CardsPage() {
+  const t = useTranslations('cards')
+  const tCommon = useTranslations('common')
+  const tNav = useTranslations('navigation')
   const { cards: storeCards, setCards } = useCardsStore()
   const [cards, setLocalCards] = useState<CardWithMetrics[]>([])
   const [selectedCard, setSelectedCard] = useState<CardWithMetrics | null>(null)
@@ -53,7 +57,7 @@ export default function CardsPage() {
         }
       } catch (error) {
         console.error('Error fetching cards:', error)
-        toast.error('Failed to load cards')
+        toast.error(t('failedToLoadCards'))
       } finally {
         setLoading(false)
       }
@@ -111,17 +115,17 @@ export default function CardsPage() {
   }
 
   if (loading) {
-    return <div className="flex justify-center items-center min-h-[400px]">Loading cards...</div>
+    return <div className="flex justify-center items-center min-h-[400px]">{t('loadingCards')}</div>
   }
 
   if (cards.length === 0) {
     return (
       <>
         <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-          <p className="text-muted-foreground">No cards found. Add your first card to get started.</p>
+          <p className="text-muted-foreground">{t('noCardsFound')}. {t('addFirstCard')}</p>
           <Button onClick={() => setIsAddModalOpen(true)}>
             <Plus className="h-4 w-4 mr-2" />
-            Add Card
+            {t('addCard')}
           </Button>
         </div>
         <AddCardModal open={isAddModalOpen} onOpenChange={setIsAddModalOpen} />
@@ -137,16 +141,16 @@ export default function CardsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
-            <span>Dashboard</span>
+            <span>{tNav('dashboard')}</span>
             <ChevronRight className="h-4 w-4" />
-            <span className="text-foreground">My Cards</span>
+            <span className="text-foreground">{t('title')}</span>
           </div>
-          <h1 className="text-2xl font-bold">My Cards</h1>
-          <p className="text-muted-foreground">Manage your credit and debit cards</p>
+          <h1 className="text-2xl font-bold">{t('title')}</h1>
+          <p className="text-muted-foreground">{t('description')}</p>
         </div>
         <Button className="gap-2" onClick={() => setIsAddModalOpen(true)}>
           <Plus className="h-4 w-4" />
-          Add New Card
+          {t('addNewCard')}
         </Button>
       </div>
 
@@ -166,18 +170,18 @@ export default function CardsPage() {
                 <div className="mb-4 font-mono text-lg tracking-wider">•••• •••• •••• {card.last4}</div>
                 <div className="flex items-end justify-between">
                   <div>
-                    <p className="text-xs text-white/70">Card Holder</p>
+                    <p className="text-xs text-white/70">{t('cardHolder')}</p>
                     <p className="font-medium">{card.holder}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-white/70">Expires</p>
+                    <p className="text-xs text-white/70">{t('expires')}</p>
                     <p className="font-medium">{card.expiry}</p>
                   </div>
                 </div>
                 <div className="absolute right-5 top-5 font-bold uppercase tracking-wider">{card.brand}</div>
                 {card.status === 'frozen' && (
                   <div className="absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-sm">
-                    <Badge variant="secondary" className="bg-white/90">Frozen</Badge>
+                    <Badge variant="secondary" className="bg-white/90">{t('frozen')}</Badge>
                   </div>
                 )}
               </div>
@@ -188,7 +192,7 @@ export default function CardsPage() {
           <div className="flex h-44 items-center justify-center rounded-xl border-2 border-dashed border-muted-foreground/30 bg-muted/30">
             <Button variant="ghost" className="flex flex-col gap-2 h-auto py-4" onClick={() => setIsAddModalOpen(true)}>
               <Plus className="h-8 w-8" />
-              <span>Add New Card</span>
+              <span>{t('addNewCard')}</span>
             </Button>
           </div>
         </div>
@@ -200,36 +204,36 @@ export default function CardsPage() {
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="capitalize">
-                  {selectedCard.brand} ending in {selectedCard.last4}
+                  {selectedCard.brand} {t('endingIn')} {selectedCard.last4}
                 </CardTitle>
-                <p className="text-sm text-muted-foreground">Card details and limits</p>
+                <p className="text-sm text-muted-foreground">{t('cardDetailsAndLimits')}</p>
               </div>
               <Badge variant={selectedCard.status === 'active' ? 'default' : selectedCard.status === 'frozen' ? 'secondary' : 'destructive'}>
-                {selectedCard.status}
+                {selectedCard.status === 'active' ? t('active') : selectedCard.status === 'frozen' ? t('frozen') : t('inactive')}
               </Badge>
             </CardHeader>
             <CardContent>
               <div className={`grid gap-4 ${selectedCard.card_type === 'credit' ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
                 {selectedCard.card_type === 'credit' && (
                   <div className="rounded-lg bg-muted/50 p-4">
-                    <p className="text-sm text-muted-foreground">Credit Limit</p>
+                    <p className="text-sm text-muted-foreground">{t('creditLimit')}</p>
                     <p className="text-xl font-bold">{formatCurrency(selectedCard.credit_limit, selectedCard.currency || 'USD')}</p>
                   </div>
                 )}
                 {selectedCard.card_type === 'credit' && (
                   <div className="rounded-lg bg-success/10 p-4">
-                    <p className="text-sm text-muted-foreground">Available Credit</p>
+                    <p className="text-sm text-muted-foreground">{t('availableCredit')}</p>
                     <p className="text-xl font-bold text-success">{formatCurrency(selectedCard.available_credit, selectedCard.currency || 'USD')}</p>
                   </div>
                 )}
                 <div className="rounded-lg bg-muted/50 p-4">
-                  <p className="text-sm text-muted-foreground">Current Balance</p>
+                  <p className="text-sm text-muted-foreground">{t('currentBalance')}</p>
                   <p className="text-xl font-bold">{formatCurrency(Math.abs(selectedCard.balance), selectedCard.currency || 'USD')}</p>
                 </div>
                 {selectedCard.card_type === 'debit' && (
                   <div className="rounded-lg bg-blue-50 dark:bg-blue-900/20 p-4">
-                    <p className="text-sm text-muted-foreground">Card Type</p>
-                    <p className="text-xl font-bold capitalize">{selectedCard.card_type}</p>
+                    <p className="text-sm text-muted-foreground">{t('cardType')}</p>
+                    <p className="text-xl font-bold capitalize">{selectedCard.card_type === 'credit' ? t('credit') : t('debit')}</p>
                   </div>
                 )}
               </div>
@@ -242,11 +246,11 @@ export default function CardsPage() {
                   disabled={freezing}
                 >
                   <Snowflake className="h-4 w-4" />
-                  {freezing ? 'Updating...' : selectedCard.status === 'frozen' ? 'Unfreeze Card' : 'Freeze Card'}
+                  {freezing ? t('updating') : selectedCard.status === 'frozen' ? t('unfreezeCard') : t('freezeCard')}
                 </Button>
                 <Button variant="outline" className="gap-2 bg-transparent">
                   <Eye className="h-4 w-4" />
-                  View PIN
+                  {t('viewPin')}
                 </Button>
                 <Button
                   variant="outline"
@@ -254,7 +258,7 @@ export default function CardsPage() {
                   onClick={() => setEditingCard(selectedCard)}
                 >
                   <Pencil className="h-4 w-4" />
-                  Edit Card
+                  {t('editCard')}
                 </Button>
                 <Button
                   variant="outline"
@@ -262,7 +266,7 @@ export default function CardsPage() {
                   onClick={() => setDeletingCard(selectedCard)}
                 >
                   <Trash2 className="h-4 w-4" />
-                  Delete Card
+                  {t('deleteCard')}
                 </Button>
               </div>
             </CardContent>
@@ -271,20 +275,20 @@ export default function CardsPage() {
           {/* Spending Limit */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Credit Utilization</CardTitle>
+              <CardTitle className="text-lg">{t('creditUtilization')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
                 <div className="flex justify-between text-sm">
-                  <span>Spent: {formatCurrency(selectedCard.total_spent, selectedCard.currency || 'USD')}</span>
-                  <span>Limit: {formatCurrency(selectedCard.credit_limit, selectedCard.currency || 'USD')}</span>
+                  <span>{t('spent')}: {formatCurrency(selectedCard.total_spent, selectedCard.currency || 'USD')}</span>
+                  <span>{t('limit')}: {formatCurrency(selectedCard.credit_limit, selectedCard.currency || 'USD')}</span>
                 </div>
                 <Progress value={selectedCard.utilization} className="h-3" />
                 <p className="text-sm text-muted-foreground">
-                  {selectedCard.utilization.toFixed(1)}% of your credit limit used
+                  {t('creditLimitUsed', { percentage: selectedCard.utilization.toFixed(1) })}
                 </p>
                 <div className="pt-2 flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Total Transactions:</span>
+                  <span className="text-sm text-muted-foreground">{t('totalTransactions')}</span>
                   <span className="text-sm font-medium">{selectedCard.transaction_count}</span>
                 </div>
               </div>
@@ -294,12 +298,12 @@ export default function CardsPage() {
           {/* Card Transactions */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-lg">Recent Transactions</CardTitle>
+              <CardTitle className="text-lg">{t('recentTransactions')}</CardTitle>
               <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList>
-                  <TabsTrigger value="all">All</TabsTrigger>
-                  <TabsTrigger value="income">Income</TabsTrigger>
-                  <TabsTrigger value="outcome">Outcome</TabsTrigger>
+                  <TabsTrigger value="all">{t('all')}</TabsTrigger>
+                  <TabsTrigger value="income">{t('income')}</TabsTrigger>
+                  <TabsTrigger value="outcome">{t('outcome')}</TabsTrigger>
                 </TabsList>
               </Tabs>
             </CardHeader>
@@ -307,10 +311,10 @@ export default function CardsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Transaction</TableHead>
+                    <TableHead>{t('transaction')}</TableHead>
                     <TableHead>Category</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead>Amount</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

@@ -13,8 +13,11 @@ import { SettingsLayout } from "@/components/settings/settings-layout"
 import { useUserStore } from "@/lib/stores/use-user-store"
 import { updateProfile, updateAvatar, removeAvatar } from "@/app/actions/user"
 import { toast } from "sonner"
+import { useTranslations } from "next-intl"
 
 export default function SettingsPage() {
+  const t = useTranslations('settings')
+  const tCommon = useTranslations('common')
   const { user, setUser } = useUserStore()
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -45,13 +48,13 @@ export default function SettingsPage() {
         }
       } catch (error) {
         console.error('Error fetching user:', error)
-        toast.error('Failed to load profile')
+        toast.error(t('failedToLoadProfile'))
       } finally {
         setLoading(false)
       }
     }
     fetchUser()
-  }, [setUser])
+  }, [setUser, t])
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData((prev) => ({
@@ -78,20 +81,20 @@ export default function SettingsPage() {
       if (response.ok) {
         const avatarResult = await updateAvatar(result.url)
         if (avatarResult.success) {
-          toast.success('Avatar updated successfully')
+          toast.success(t('avatarUpdatedSuccessfully'))
           // Update store
           if (user) {
             setUser({ ...user, avatar_url: result.url })
           }
         } else {
-          toast.error(avatarResult.error || 'Failed to update avatar')
+          toast.error(avatarResult.error || t('failedToUpdateAvatar'))
         }
       } else {
-        toast.error(result.error || 'Failed to upload avatar')
+        toast.error(result.error || t('failedToUploadAvatar'))
       }
     } catch (error) {
       console.error('Error uploading avatar:', error)
-      toast.error('Failed to upload avatar')
+      toast.error(t('failedToUploadAvatar'))
     } finally {
       setUploading(false)
     }
@@ -102,16 +105,16 @@ export default function SettingsPage() {
     try {
       const result = await removeAvatar()
       if (result.success) {
-        toast.success('Avatar removed successfully')
+        toast.success(t('avatarRemovedSuccessfully'))
         if (user) {
           setUser({ ...user, avatar_url: '' })
         }
       } else {
-        toast.error(result.error || 'Failed to remove avatar')
+        toast.error(result.error || t('failedToRemoveAvatar'))
       }
     } catch (error) {
       console.error('Error removing avatar:', error)
-      toast.error('Failed to remove avatar')
+      toast.error(t('failedToRemoveAvatar'))
     } finally {
       setUploading(false)
     }
@@ -138,11 +141,11 @@ export default function SettingsPage() {
           })
         }
       } else {
-        toast.error(result.error || 'Failed to update profile')
+        toast.error(result.error || t('failedToUpdateProfile'))
       }
     } catch (error) {
       console.error('Error updating profile:', error)
-      toast.error('Failed to update profile')
+      toast.error(t('failedToUpdateProfile'))
     } finally {
       setSaving(false)
     }
@@ -150,18 +153,18 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <SettingsLayout title="Settings" breadcrumb="My Account">
-        <div className="flex justify-center items-center min-h-[400px]">Loading profile...</div>
+      <SettingsLayout title={t('title')} breadcrumb={t('myAccount')}>
+        <div className="flex justify-center items-center min-h-[400px]">{t('loadingProfile')}</div>
       </SettingsLayout>
     )
   }
 
   return (
-    <SettingsLayout title="Settings" breadcrumb="My Account">
+    <SettingsLayout title={t('title')} breadcrumb={t('myAccount')}>
       <Card>
         <CardHeader>
-          <CardTitle>Personal Information</CardTitle>
-          <p className="text-sm text-muted-foreground">Update your personal details</p>
+          <CardTitle>{t('personalInformation')}</CardTitle>
+          <p className="text-sm text-muted-foreground">{t('updatePersonalDetails')}</p>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Profile Picture */}
@@ -171,7 +174,7 @@ export default function SettingsPage() {
               <AvatarFallback className="text-2xl">{formData.name?.charAt(0) || 'U'}</AvatarFallback>
             </Avatar>
             <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">PNG, JPG, WEBP no bigger than 2MB</p>
+              <p className="text-sm text-muted-foreground">{t('pngJpgWebp')}</p>
               <div className="flex gap-2">
                 <input
                   type="file"
@@ -187,7 +190,7 @@ export default function SettingsPage() {
                   disabled={uploading}
                 >
                   <Upload className="h-4 w-4" />
-                  {uploading ? 'Uploading...' : 'Upload New'}
+                  {uploading ? t('uploading') : t('uploadNew')}
                 </Button>
                 <Button
                   variant="outline"
@@ -195,7 +198,7 @@ export default function SettingsPage() {
                   onClick={handleRemoveAvatar}
                   disabled={uploading || !user?.avatar_url}
                 >
-                  Remove
+                  {t('remove')}
                 </Button>
               </div>
             </div>
@@ -204,7 +207,7 @@ export default function SettingsPage() {
           {/* Form Fields */}
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Full Name</Label>
+              <Label htmlFor="name">{t('fullName')}</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input id="name" name="name" value={formData.name} onChange={handleInputChange} className="pl-9" />
@@ -212,7 +215,7 @@ export default function SettingsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="email">{t('emailAddress')}</Label>
               <div className="relative">
                 <svg
                   className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -239,7 +242,7 @@ export default function SettingsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">{t('phoneNumber')}</Label>
               <div className="relative">
                 <svg
                   className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -259,7 +262,7 @@ export default function SettingsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="bio">Short Bio</Label>
+              <Label htmlFor="bio">{t('shortBio')}</Label>
               <Textarea
                 id="bio"
                 name="bio"
@@ -269,15 +272,15 @@ export default function SettingsPage() {
                 maxLength={200}
                 className="resize-none"
               />
-              <p className="text-xs text-muted-foreground text-right">{formData.bio.length}/200 characters</p>
+              <p className="text-xs text-muted-foreground text-right">{t('charactersCount', { count: formData.bio.length })}</p>
             </div>
           </div>
 
           {/* Actions */}
           <div className="flex justify-end gap-3 pt-4 border-t">
-            <Button variant="outline" disabled={saving}>Cancel</Button>
+            <Button variant="outline" disabled={saving}>{tCommon('cancel')}</Button>
             <Button onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving...' : 'Save Changes'}
+              {saving ? tCommon('saving') : t('saveChanges')}
             </Button>
           </div>
         </CardContent>

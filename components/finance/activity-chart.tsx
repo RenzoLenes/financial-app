@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts"
 import { formatCurrency } from "@/lib/utils/format"
 import { useUserStore } from "@/lib/stores/use-user-store"
+import { useTranslations } from "next-intl"
 
 interface MonthlyData {
   month: string
@@ -18,6 +19,7 @@ interface ActivityChartProps {
 }
 
 export function ActivityChart({ data }: ActivityChartProps) {
+  const t = useTranslations()
   const { user } = useUserStore()
   const [view, setView] = useState<"both" | "income" | "expenses">("both")
 
@@ -34,16 +36,16 @@ export function ActivityChart({ data }: ActivityChartProps) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="text-lg font-semibold">Activity Overview</CardTitle>
+        <CardTitle className="text-lg font-semibold">{t('dashboard.activityOverview')}</CardTitle>
         <div className="flex gap-1">
           <Button variant={view === "both" ? "default" : "outline"} size="sm" onClick={() => setView("both")}>
-            Both
+            {t('cards.all')}
           </Button>
           <Button variant={view === "income" ? "default" : "outline"} size="sm" onClick={() => setView("income")}>
-            Income
+            {t('transactions.income')}
           </Button>
           <Button variant={view === "expenses" ? "default" : "outline"} size="sm" onClick={() => setView("expenses")}>
-            Expenses
+            {t('transactions.expense')}
           </Button>
         </div>
       </CardHeader>
@@ -82,7 +84,7 @@ export function ActivityChart({ data }: ActivityChartProps) {
                   stroke="#10b981"
                   strokeWidth={2}
                   fill="url(#incomeGradient)"
-                  name="Income"
+                  name={t('transactions.income')}
                 />
               )}
               {(view === "both" || view === "expenses") && (
@@ -92,7 +94,7 @@ export function ActivityChart({ data }: ActivityChartProps) {
                   stroke="#ef4444"
                   strokeWidth={2}
                   fill="url(#expensesGradient)"
-                  name="Expenses"
+                  name={t('transactions.expense')}
                 />
               )}
             </AreaChart>

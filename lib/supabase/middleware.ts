@@ -1,8 +1,8 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({
+export async function updateSession(request: NextRequest, initialResponse?: NextResponse) {
+  let response = initialResponse || NextResponse.next({
     request: {
       headers: request.headers,
     },

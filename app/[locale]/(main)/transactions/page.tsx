@@ -18,6 +18,7 @@ import { useTransactionsStore } from "@/lib/stores/use-transactions-store"
 import { useCardsStore } from "@/lib/stores/use-cards-store"
 import { toast } from "sonner"
 import type { Transaction } from "@/lib/types"
+import { useTranslations } from "next-intl"
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   tv: Tv,
@@ -32,6 +33,8 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 }
 
 export default function TransactionsPage() {
+  const t = useTranslations('transactions')
+  const tCommon = useTranslations('common')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null)
@@ -83,7 +86,7 @@ export default function TransactionsPage() {
         }
       } catch (error) {
         console.error('Error fetching transactions:', error)
-        toast.error('Failed to load transactions')
+        toast.error(t('failedToLoad'))
       } finally {
         setLoading(false)
       }
@@ -107,10 +110,10 @@ export default function TransactionsPage() {
       a.click()
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
-      toast.success('Transactions exported successfully')
+      toast.success(t('exportedSuccessfully'))
     } catch (error) {
       console.error('Export error:', error)
-      toast.error('Failed to export transactions')
+      toast.error(t('failedToExport'))
     }
   }
 
@@ -119,8 +122,8 @@ export default function TransactionsPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Transactions</h1>
-          <p className="text-muted-foreground">View and manage all your transactions</p>
+          <h1 className="text-2xl font-bold">{t('title')}</h1>
+          <p className="text-muted-foreground">{t('viewManageTransactions')}</p>
         </div>
       </div>
 
@@ -132,7 +135,7 @@ export default function TransactionsPage() {
               <div className="relative flex-1 max-w-sm">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Search transactions..."
+                  placeholder={t('searchTransactions')}
                   value={filters.search}
                   onChange={(e) => setFilters({ search: e.target.value })}
                   className="pl-9"
@@ -148,9 +151,9 @@ export default function TransactionsPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Types</SelectItem>
-                    <SelectItem value="income">Income</SelectItem>
-                    <SelectItem value="expense">Expense</SelectItem>
+                    <SelectItem value="all">{t('allTypes')}</SelectItem>
+                    <SelectItem value="income">{t('income')}</SelectItem>
+                    <SelectItem value="expense">{t('expense')}</SelectItem>
                   </SelectContent>
                 </Select>
 
@@ -162,7 +165,7 @@ export default function TransactionsPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Categories</SelectItem>
+                    <SelectItem value="all">{t('allCategories')}</SelectItem>
                     <SelectItem value="Entertainment">Entertainment</SelectItem>
                     <SelectItem value="Income">Income</SelectItem>
                     <SelectItem value="Food & Drink">Food & Drink</SelectItem>
@@ -178,10 +181,10 @@ export default function TransactionsPage() {
                   onValueChange={(value) => setFilters({ cardId: value })}
                 >
                   <SelectTrigger className="w-36">
-                    <SelectValue placeholder="All Cards" />
+                    <SelectValue placeholder={t('allCards')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Cards</SelectItem>
+                    <SelectItem value="all">{t('allCards')}</SelectItem>
                     {cards.map((card) => (
                       <SelectItem key={card.id} value={card.id}>
                         {card.brand} •••• {card.last4}
@@ -195,11 +198,11 @@ export default function TransactionsPage() {
             <div className="flex gap-2">
               <Button variant="outline" className="gap-2 bg-transparent" onClick={handleExportCSV}>
                 <Download className="h-4 w-4" />
-                Export CSV
+                {t('exportCSV')}
               </Button>
               <Button className="gap-2" onClick={() => setIsModalOpen(true)}>
                 <Plus className="h-4 w-4" />
-                Add Transaction
+                {t('addTransaction')}
               </Button>
             </div>
           </div>
@@ -210,19 +213,19 @@ export default function TransactionsPage() {
       <Card>
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-8 text-center text-muted-foreground">Loading...</div>
+            <div className="p-8 text-center text-muted-foreground">{tCommon('loading')}</div>
           ) : transactions.length === 0 ? (
-            <div className="p-8 text-center text-muted-foreground">No transactions found</div>
+            <div className="p-8 text-center text-muted-foreground">{t('noTransactionsFound')}</div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Description</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Card</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t('description')}</TableHead>
+                  <TableHead>{t('category')}</TableHead>
+                  <TableHead>{t('card')}</TableHead>
+                  <TableHead>{t('date')}</TableHead>
+                  <TableHead className="text-right">{t('amount')}</TableHead>
+                  <TableHead className="text-right">{t('actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -241,7 +244,7 @@ export default function TransactionsPage() {
                           <div>
                             <p className="font-medium">{tx.description}</p>
                             <p className="text-xs text-muted-foreground">
-                              {tx.status === "completed" ? "Completed" : "Pending"}
+                              {tx.status === "completed" ? t('completed') : t('pending')}
                             </p>
                           </div>
                         </div>
@@ -307,8 +310,11 @@ export default function TransactionsPage() {
       {!loading && transactions.length > 0 && (
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">
-            Showing {(pagination.page - 1) * pagination.limit + 1} to{" "}
-            {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} results
+            {t('showingResults', {
+              start: (pagination.page - 1) * pagination.limit + 1,
+              end: Math.min(pagination.page * pagination.limit, pagination.total),
+              total: pagination.total
+            })}
           </p>
           <div className="flex gap-1">
             <Button
@@ -317,7 +323,7 @@ export default function TransactionsPage() {
               disabled={pagination.page === 1}
               onClick={() => setPagination({ page: pagination.page - 1 })}
             >
-              Previous
+              {tCommon('previous')}
             </Button>
             {[...Array(Math.min(pagination.totalPages, 5))].map((_, i) => (
               <Button
@@ -335,7 +341,7 @@ export default function TransactionsPage() {
               disabled={pagination.page === pagination.totalPages}
               onClick={() => setPagination({ page: pagination.page + 1 })}
             >
-              Next
+              {tCommon('next')}
             </Button>
           </div>
         </div>

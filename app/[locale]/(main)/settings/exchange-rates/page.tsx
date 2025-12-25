@@ -12,6 +12,7 @@ import { getRequiredExchangeRates, setExchangeRate } from "@/app/actions/exchang
 import { getCurrency } from "@/lib/constants/currencies"
 import { toast } from "sonner"
 import { formatDate } from "@/lib/utils/format"
+import { useTranslations } from "next-intl"
 
 interface ExchangeRateData {
   baseCurrency: string
@@ -26,6 +27,7 @@ interface ExchangeRateData {
 }
 
 export default function ExchangeRatesPage() {
+  const t = useTranslations('settings')
   const { user } = useUserStore()
   const [loading, setLoading] = useState(true)
   const [data, setData] = useState<ExchangeRateData | null>(null)
@@ -50,11 +52,11 @@ export default function ExchangeRatesPage() {
         })
         setRates(initialRates)
       } else {
-        toast.error(result.error || 'Failed to load exchange rates')
+        toast.error(result.error || t('failedToLoadRates'))
       }
     } catch (error) {
       console.error('Error fetching rates:', error)
-      toast.error('Failed to load exchange rates')
+      toast.error(t('failedToLoadRates'))
     } finally {
       setLoading(false)
     }
@@ -65,7 +67,7 @@ export default function ExchangeRatesPage() {
 
     const rateValue = parseFloat(rates[fromCurrency])
     if (isNaN(rateValue) || rateValue <= 0) {
-      toast.error('Please enter a valid rate')
+      toast.error(t('enterValidRate'))
       return
     }
 
@@ -78,14 +80,14 @@ export default function ExchangeRatesPage() {
       })
 
       if (result.success) {
-        toast.success('Exchange rate updated')
+        toast.success(t('exchangeRateUpdated'))
         fetchRates()
       } else {
-        toast.error(result.error || 'Failed to update rate')
+        toast.error(result.error || t('failedToUpdateRate'))
       }
     } catch (error) {
       console.error('Error updating rate:', error)
-      toast.error('Failed to update rate')
+      toast.error(t('failedToUpdateRate'))
     } finally {
       setUpdating(null)
     }
@@ -100,7 +102,7 @@ export default function ExchangeRatesPage() {
 
   if (loading) {
     return (
-      <SettingsLayout title="Exchange Rates" breadcrumb="Exchange Rates">
+      <SettingsLayout title={t('exchangeRates')} breadcrumb={t('exchangeRates')}>
         <div className="flex justify-center items-center min-h-[400px]">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
@@ -110,10 +112,10 @@ export default function ExchangeRatesPage() {
 
   if (!data) {
     return (
-      <SettingsLayout title="Exchange Rates" breadcrumb="Exchange Rates">
+      <SettingsLayout title={t('exchangeRates')} breadcrumb={t('exchangeRates')}>
         <Card>
           <CardContent className="pt-6">
-            <p className="text-muted-foreground">Failed to load exchange rates</p>
+            <p className="text-muted-foreground">{t('failedToLoadRates')}</p>
           </CardContent>
         </Card>
       </SettingsLayout>
@@ -123,25 +125,25 @@ export default function ExchangeRatesPage() {
   const baseCurrencyData = getCurrency(data.baseCurrency)
 
   return (
-    <SettingsLayout title="Exchange Rates" breadcrumb="Exchange Rates">
+    <SettingsLayout title={t('exchangeRates')} breadcrumb={t('exchangeRates')}>
       <Card>
         <CardHeader>
-          <CardTitle>Exchange Rates</CardTitle>
+          <CardTitle>{t('exchangeRates')}</CardTitle>
           <p className="text-sm text-muted-foreground">
-            Define rates to convert your multi-currency cards to {baseCurrencyData?.name || data.baseCurrency}
+            {t('defineRatesConvert', { currency: baseCurrencyData?.name || data.baseCurrency })}
           </p>
         </CardHeader>
         <CardContent>
           {/* Base Currency Info */}
           <div className="mb-6 p-4 rounded-lg bg-muted/50">
-            <p className="text-sm text-muted-foreground mb-1">Your base currency</p>
+            <p className="text-sm text-muted-foreground mb-1">{t('yourBaseCurrency')}</p>
             <div className="flex items-center gap-2">
               <span className="text-2xl">{baseCurrencyData?.flag}</span>
               <span className="text-lg font-semibold">{baseCurrencyData?.code}</span>
               <span className="text-muted-foreground">- {baseCurrencyData?.name}</span>
             </div>
             <p className="text-xs text-muted-foreground mt-2">
-              All foreign currencies will be converted to this currency
+              {t('allForeignCurrencies')}
             </p>
           </div>
 
@@ -149,10 +151,10 @@ export default function ExchangeRatesPage() {
           {data.currencies.length === 0 ? (
             <div className="text-center py-8">
               <p className="text-muted-foreground">
-                All your cards use {baseCurrencyData?.code}. No exchange rates needed.
+                {t('allCardsUseCurrency', { currency: baseCurrencyData?.code })}
               </p>
               <p className="text-sm text-muted-foreground mt-2">
-                Create a card in a different currency to set up exchange rates.
+                {t('createCardDifferent')}
               </p>
             </div>
           ) : (
@@ -180,7 +182,7 @@ export default function ExchangeRatesPage() {
                       </div>
                       {existingRate && (
                         <div className="text-right">
-                          <p className="text-xs text-muted-foreground">Last updated</p>
+                          <p className="text-xs text-muted-foreground">{t('lastUpdated')}</p>
                           <p className="text-xs font-medium">{formatDate(existingRate.updatedAt)}</p>
                         </div>
                       )}
@@ -189,7 +191,7 @@ export default function ExchangeRatesPage() {
                     <div className="flex gap-3">
                       <div className="flex-1">
                         <Label htmlFor={`rate-${currency}`} className="text-xs">
-                          Exchange Rate
+                          {t('exchangeRate')}
                         </Label>
                         <Input
                           id={`rate-${currency}`}
@@ -215,15 +217,15 @@ export default function ExchangeRatesPage() {
                           {updating === currency ? (
                             <>
                               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                              Updating...
+                              {t('updating')}
                             </>
                           ) : existingRate ? (
                             <>
                               <RefreshCw className="h-4 w-4 mr-2" />
-                              Update
+                              {t('update')}
                             </>
                           ) : (
-                            'Set Rate'
+                            t('setRate')
                           )}
                         </Button>
                       </div>
@@ -232,7 +234,7 @@ export default function ExchangeRatesPage() {
                     {!existingRate && (
                       <div className="mt-2 p-2 rounded bg-yellow-500/10 border border-yellow-500/20">
                         <p className="text-xs text-yellow-600 dark:text-yellow-500">
-                          ⚠️ No exchange rate set. Your dashboard totals won't include this card.
+                          {t('noExchangeRateSet')}
                         </p>
                       </div>
                     )}
@@ -243,12 +245,12 @@ export default function ExchangeRatesPage() {
               {/* Help Section */}
               <div className="mt-6 p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
                 <p className="text-sm font-medium text-blue-600 dark:text-blue-400 mb-2">
-                  💡 Tips for setting exchange rates
+                  {t('tipsExchangeRates')}
                 </p>
                 <ul className="text-xs text-blue-600 dark:text-blue-400 space-y-1">
-                  <li>• Check current rates at <a href="https://www.xe.com" target="_blank" rel="noopener noreferrer" className="underline">xe.com</a> or google.com</li>
-                  <li>• Update rates regularly for accurate totals</li>
-                  <li>• Higher rate means the foreign currency is worth more</li>
+                  <li>• {t('checkCurrentRates')} <a href="https://www.xe.com" target="_blank" rel="noopener noreferrer" className="underline">xe.com</a> or google.com</li>
+                  <li>• {t('updateRatesRegularly')}</li>
+                  <li>• {t('higherRateMeans')}</li>
                 </ul>
               </div>
             </div>
