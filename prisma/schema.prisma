@@ -1,0 +1,214 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+// -------------- ENUMS -----------------
+
+enum Plan {
+  free
+  pro
+  enterprise
+}
+
+enum CardBrand {
+  visa
+  mastercard
+  amex
+}
+
+enum CardStatus {
+  active
+  frozen
+  blocked
+}
+
+enum CardType {
+  credit
+  debit
+}
+
+enum TransactionType {
+  income
+  expense
+}
+
+enum TransactionStatus {
+  completed
+  pending
+  failed
+}
+
+// -------------- MODELS -----------------
+
+model User {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  name       String?
+  phone      String?
+  bio        String?
+  avatar_url String?
+  plan       Plan     @default(free)
+
+  // Language preferences
+  language          String  @default("en")
+  date_format       String  @default("MM/DD/YYYY")
+  time_format       String  @default("12h")
+  first_day_of_week Int     @default(0)
+
+  // Currency preferences
+  currency           String @default("USD")
+  currency_display   String @default("symbol_before")
+  decimal_separator  String @default(".")
+  thousand_separator String @default(",")
+  decimal_places     Int    @default(2)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // Relations
+  cards         Card[]
+  transactions  Transaction[]
+  categories    Category[]
+  notification_settings NotificationSettings?
+  exchange_rates UserExchangeRate[]
+}
+
+model Card {
+  id           String     @id @default(uuid())
+  user_id      String
+  name         String
+  last4        String
+  holder       String
+  expiry       String
+  balance      Float      @default(0)
+  credit_limit Float
+  brand        CardBrand
+  card_type    CardType   @default(credit)  // Tipo de tarjeta: crédito o débito
+  gradient     String
+  status       CardStatus @default(active)
+  currency     String     @default("USD")  // Moneda de la tarjeta
+  created_at   DateTime   @default(now())
+  updated_at   DateTime   @updatedAt
+
+  // Relations
+  user  User   @relation(fields: [user_id], references: [id])
+  transactions Transaction[]
+}
+
+model Transaction {
+  id          String             @id @default(uuid())
+  user_id     String
+  card_id     String?
+  category_id String?            // Nueva relación con Category
+  description String
+  category    String             // Mantener para compatibilidad con datos existentes
+  amount      Float
+  type        TransactionType
+  date        DateTime
+  status      TransactionStatus  @default(completed)
+  icon        String
+  notes       String?
+  created_at  DateTime           @default(now())
+  updated_at  DateTime           @updatedAt
+
+  // Relations
+  user           User      @relation(fields: [user_id], references: [id])
+  card           Card?     @relation(fields: [card_id], references: [id])
+  category_model Category? @relation(fields: [category_id], references: [id])
+}
+
+model NotificationSettings {
+  id      String @id @default(uuid())
+  user_id String @unique
+
+  // Transacciones
+  notify_new_income           Boolean @default(true)
+  notify_new_income_min       Float   @default(0)
+  notify_income_weekdays_only Boolean @default(false)
+
+  notify_new_expense         Boolean @default(true)
+  notify_new_expense_min     Float   @default(0)
+  notify_expense_categories  String  @default("") // JSON string array
+
+  notify_large_expense      Boolean @default(true) // Siempre true
+  large_expense_threshold   Float   @default(1000)
+
+  // Cuenta
+  notify_low_balance       Boolean @default(true)
+  low_balance_thresholds   String  @default("{}") // JSON object { cardId: threshold }
+  notify_card_added        Boolean @default(true) // Siempre true
+  notify_card_removed      Boolean @default(true) // Siempre true
+
+  // Seguridad (todos siempre true)
+  notify_new_login        Boolean @default(true)
+  notify_password_change  Boolean @default(true)
+  notify_email_change     Boolean @default(true)
+  notify_profile_update   Boolean @default(true)
+
+  // Resúmenes
+  weekly_digest_enabled     Boolean @default(false)
+  weekly_digest_day         String  @default("monday")
+  weekly_digest_time        String  @default("09:00")
+
+  monthly_digest_enabled    Boolean @default(true)
+  monthly_digest_day        Int     @default(1)
+  monthly_digest_time       String  @default("10:00")
+  monthly_digest_include_pdf Boolean @default(false)
+
+  // Sistema
+  notify_app_updates       Boolean @default(true)
+  notify_only_important    Boolean @default(true)
+  notify_export_reminders  Boolean @default(true)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // Relations
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model UserExchangeRate {
+  id            String   @id @default(uuid())
+  user_id       String
+  from_currency String   // Moneda de origen (USD, EUR, PEN, etc.)
+  to_currency   String   // Moneda de destino (debe ser user.currency)
+  rate          Float    // Tasa de cambio definida por el usuario
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  // Relations
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, from_currency, to_currency])
+  @@index([user_id])
+}
+
+model Category {
+  id               String          @id @default(uuid())
+  user_id          String
+  name             String
+  icon             String          // Nombre del icono de Lucide (ej: "ShoppingCart", "Utensils", "Car")
+  color            String          // Color en formato hex (ej: "#FF5733")
+  is_default       Boolean         @default(false) // Si es categoría por defecto del sistema
+  transaction_type TransactionType // Tipo de transacción (income o expense)
+  created_at       DateTime        @default(now())
+  updated_at       DateTime        @updatedAt
+
+  // Relations
+  user         User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([user_id, name, transaction_type]) // No permitir categorías duplicadas por usuario
+  @@index([user_id])
+}
